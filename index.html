@@ -1,1 +1,990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>البهو الرئيسي الملكي | ثري دي اكسيس - 3D Axis</title>
+  <!-- مكتبة A-Frame خفيفة وسريعة ومتوافقة مع الهواتف -->
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: 'Cairo', sans-serif;
+    }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #2b1d0e;
+    }
+
+    /* الشريط العلوي للمشروع ونقاط الانتقال السريع */
+    .top-hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .brand-badge {
+      pointer-events: auto;
+      background: linear-gradient(135deg, rgba(66, 40, 14, 0.88), rgba(112, 72, 22, 0.88));
+      border: 1.5px solid #f3c65f;
+      border-radius: 14px;
+      padding: 6px 14px;
+      color: #fff8e7;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+    }
+
+    .brand-badge h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffd97d;
+      line-height: 1.2;
+    }
+
+    .brand-badge p {
+      margin: 0;
+      font-size: 11px;
+      color: #f5e6c8;
+    }
+
+    .teleport-bar {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tp-btn {
+      background: rgba(48, 28, 10, 0.82);
+      color: #ffe8a3;
+      border: 1px solid #d9a441;
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .tp-btn:hover, .tp-btn:active {
+      background: #d9a441;
+      color: #261504;
+      transform: scale(0.96);
+    }
+
+    /* صندوق حوار المرشد الذكي */
+    .guide-toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 105;
+      background: rgba(255, 250, 238, 0.96);
+      border: 2px solid #c9932c;
+      border-radius: 16px;
+      padding: 10px 18px;
+      max-width: 90%;
+      width: 420px;
+      text-align: center;
+      color: #3d2408;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .guide-toast.show {
+      display: block;
+    }
+
+    .guide-toast strong {
+      display: block;
+      color: #9e680c;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .guide-toast span {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* لوحة أزرار التجول السفلية */
+    .controls-wrapper {
+      position: fixed;
+      bottom: 34px;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+
+    .nav-pad {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 68px);
+      grid-template-rows: repeat(2, 52px);
+      gap: 8px;
+      background: rgba(38, 22, 8, 0.72);
+      padding: 10px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(243, 198, 95, 0.65);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-btn {
+      background: linear-gradient(180deg, rgba(235, 184, 78, 0.92), rgba(179, 126, 32, 0.92));
+      border: 1px solid #fff0c2;
+      border-radius: 13px;
+      color: #241303;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .nav-btn:active, .nav-btn.pressed {
+      transform: scale(0.92);
+      background: #ffe194;
+    }
+
+    .nav-btn .icon {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .nav-btn .lbl {
+      font-size: 11px;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    #btn-forward { grid-column: 2; grid-row: 1; }
+    #btn-left    { grid-column: 1; grid-row: 2; }
+    #btn-back    { grid-column: 2; grid-row: 2; }
+    #btn-right   { grid-column: 3; grid-row: 2; }
+
+    /* زر التفاعل مع المرشد في المنتصف العلوي للوحة */
+    #btn-guide {
+      grid-column: 3;
+      grid-row: 1;
+      background: linear-gradient(180deg, #b8292f, #7d1418);
+      color: #fff6db;
+      border-color: #f5c35b;
+    }
+
+    #btn-look-up {
+      grid-column: 1;
+      grid-row: 1;
+      background: rgba(94, 61, 24, 0.88);
+      color: #ffe7a8;
+      border-color: #c79438;
+    }
+
+    /* شريط حقوق المطور في الأسفل */
+    .dev-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 26px;
+      background: rgba(26, 15, 5, 0.92);
+      border-top: 1px solid rgba(217, 164, 65, 0.5);
+      color: #f3d799;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 110;
+      padding: 0 8px;
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      .nav-pad {
+        grid-template-columns: repeat(3, 62px);
+        grid-template-rows: repeat(2, 48px);
+        gap: 6px;
+        padding: 8px;
+      }
+      .brand-badge h1 { font-size: 13px; }
+      .tp-btn { font-size: 11px; padding: 5px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <div class="top-hud">
+    <div class="brand-badge">
+      <h1>ثري دي اكسيس | البهو الرئيسي الملكي</h1>
+      <p>نموذج تدريبي خفيف للتحكم والتجول ثلاثي الأبعاد</p>
+    </div>
+    <div class="teleport-bar">
+      <button class="tp-btn" onclick="teleportTo(0, 1.65, 11.5, 0)">🚪 المدخل</button>
+      <button class="tp-btn" onclick="teleportTo(0, 1.65, 2.5, 0)">✨ أسفل الثريا</button>
+      <button class="tp-btn" onclick="teleportTo(0, 1.85, -7.5, 0)">👑 منصة الاستقبال</button>
+    </div>
+  </div>
+
+  <!-- رسالة المرشد الافتراضي -->
+  <div id="guideToast" class="guide-toast">
+    <strong>🤖 المرشد الذكي - ثري دي اكسيس</strong>
+    <span id="guideText">أهلاً وسهلاً بك في البهو الملكي الذهبي! استخدم الأزرار بالأسفل للتجول بحرية داخل القاعة.</span>
+  </div>
+
+  <!-- لوحة أزرار التجول -->
+  <div class="controls-wrapper">
+    <div class="nav-pad">
+      <button id="btn-look-up" class="nav-btn" onclick="toggleCeilingView()" title="النظر للثريا والسقف">
+        <span class="icon">🏛️</span>
+        <span class="lbl">الثريا</span>
+      </button>
+
+      <button id="btn-forward" class="nav-btn" data-action="forward">
+        <span class="icon">▲</span>
+        <span class="lbl">أمام</span>
+      </button>
+
+      <button id="btn-guide" class="nav-btn" onclick="speakGuide()">
+        <span class="icon">💬</span>
+        <span class="lbl">المرشد</span>
+      </button>
+
+      <button id="btn-left" class="nav-btn" data-action="left">
+        <span class="icon">↺</span>
+        <span class="lbl">يسار</span>
+      </button>
+
+      <button id="btn-back" class="nav-btn" data-action="backward">
+        <span class="icon">▼</span>
+        <span class="lbl">خلف</span>
+      </button>
+
+      <button id="btn-right" class="nav-btn" data-action="right">
+        <span class="icon">↻</span>
+        <span class="lbl">يمين</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- شريط حقوق المطور -->
+  <div class="dev-footer">
+    تصميم المطور الأستاذ عمر حسان عبره | 00967737219181 &nbsp;•&nbsp; مشروع ثري دي اكسيس
+  </div>
+
+  <!-- المشهد ثلاثي الأبعاد -->
+  <a-scene
+    renderer="antialias: true; colorManagement: true; precision: mediump;"
+    vr-mode-ui="enabled: false"
+    loading-screen="dotsColor: #ffd97d; backgroundColor: #2b1d0e"
+  >
+    <a-assets id="procedural-assets">
+      <!-- سيتم حقن الخامات المولدة برمجياً هنا -->
+    </a-assets>
+
+    <!-- إضاءة شاملة مشرقة تمنع أي سواد أو ظلام في الجدران والزوايا -->
+    <a-light type="ambient" color="#fff4dc" intensity="1.05"></a-light>
+    <a-light type="hemisphere" color="#fff9eb" groundColor="#c99b52" intensity="0.65"></a-light>
+    <a-light type="point" color="#ffdfa0" intensity="0.9" distance="32" position="0 8.5 0"></a-light>
+    <a-light type="point" color="#ffe7b8" intensity="0.65" distance="22" position="0 5 -10"></a-light>
+    <a-light type="point" color="#ffe7b8" intensity="0.65" distance="22" position="0 5 10"></a-light>
+
+    <!-- السماء المحيطة للنوافذ العلوية -->
+    <a-sky color="#d9ecff"></a-sky>
+
+    <!-- حاوية اللاعب والكاميرا -->
+    <a-entity id="playerRig" position="0 1.65 11.5" rotation="0 0 0">
+      <a-camera id="mainCamera" look-controls="magicWindowTrackingEnabled: false" wasd-controls="enabled: false">
+        <!-- مؤشر تفاعل بسيط -->
+        <a-cursor
+          fuse="false"
+          raycaster="objects: .clickable"
+          material="color: #ffd97d; shader: flat; opacity: 0.75"
+          geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.014"
+        ></a-cursor>
+      </a-camera>
+    </a-entity>
+
+    <!-- ================= هيكل البهو الملكي ================= -->
+    <a-entity id="palace-hall">
+      <!-- 1. الأرضية الخشبية اللامعة -->
+      <a-plane
+        id="wood-floor"
+        position="0 0 0"
+        rotation="-90 0 0"
+        width="16"
+        height="28"
+        material="shader: standard; roughness: 0.35; metalness: 0.15"
+      ></a-plane>
+
+      <!-- 2. السجاد الملكي الأحمر في المنتصف -->
+      <a-plane
+        id="red-carpet"
+        position="0 0.015 1.5"
+        rotation="-90 0 0"
+        width="3.2"
+        height="23"
+        material="shader: standard; roughness: 0.75"
+      ></a-plane>
+
+      <!-- سجادة منصة الاستقبال العرضية في صدر القاعة -->
+      <a-plane
+        id="dais-carpet"
+        position="0 0.02 -10.5"
+        rotation="-90 0 0"
+        width="11"
+        height="4.8"
+        material="shader: standard; roughness: 0.75"
+      ></a-plane>
+
+      <!-- 3. السقف الخشبي المزخرف المذهب -->
+      <a-plane
+        id="coffered-ceiling"
+        position="0 10.5 0"
+        rotation="90 0 0"
+        width="16"
+        height="28"
+        material="shader: flat"
+      ></a-plane>
+
+      <!-- 4. الجدار الأيمن والجدار الأيسر مزخرفان بالذهب والنقوش الإسلامية -->
+      <a-plane
+        id="wall-left"
+        position="-8 5.25 0"
+        rotation="0 90 0"
+        width="28"
+        height="10.5"
+        material="shader: flat"
+      ></a-plane>
+
+      <a-plane
+        id="wall-right"
+        position="8 5.25 0"
+        rotation="0 -90 0"
+        width="28"
+        height="10.5"
+        material="shader: flat"
+      ></a-plane>
+
+      <!-- 5. الجدار الخلفي (صدر القاعة الملكي) -->
+      <a-plane
+        id="wall-back"
+        position="0 5.25 -14"
+        rotation="0 0 0"
+        width="16"
+        height="10.5"
+        material="shader: flat"
+      ></a-plane>
+
+      <!-- 6. الجدار الأمامي (خلف نقطة البداية عند المدخل) -->
+      <a-plane
+        id="wall-front"
+        position="0 5.25 14"
+        rotation="0 180 0"
+        width="16"
+        height="10.5"
+        material="shader: flat"
+      ></a-plane>
+
+      <!-- النوافذ المقوسة العلوية المضيئة في الجدار الخلفي -->
+      <a-entity position="-3.4 7.6 -13.92">
+        <a-box width="1.7" height="2.4" depth="0.1" color="#8c621b"></a-box>
+        <a-plane width="1.4" height="2.1" position="0 0 0.06" material="shader: flat; color: #e8f5ff"></a-plane>
+        <a-cylinder radius="0.85" height="0.1" rotation="90 0 0" position="0 1.2 0" color="#8c621b"></a-cylinder>
+        <a-circle radius="0.7" position="0 1.2 0.06" material="shader: flat; color: #e8f5ff"></a-circle>
+      </a-entity>
+
+      <a-entity position="3.4 7.6 -13.92">
+        <a-box width="1.7" height="2.4" depth="0.1" color="#8c621b"></a-box>
+        <a-plane width="1.4" height="2.1" position="0 0 0.06" material="shader: flat; color: #e8f5ff"></a-plane>
+        <a-cylinder radius="0.85" height="0.1" rotation="90 0 0" position="0 1.2 0" color="#8c621b"></a-cylinder>
+        <a-circle radius="0.7" position="0 1.2 0.06" material="shader: flat; color: #e8f5ff"></a-circle>
+      </a-entity>
+
+      <!-- الأبواب الخشبية الملكية المذهبة في صدر القاعة -->
+      <a-entity position="-3.6 2.1 -13.9">
+        <a-box width="2.1" height="4.2" depth="0.14" color="#6b3811"></a-box>
+        <a-box width="1.7" height="3.8" depth="0.16" color="#9e5b1e"></a-box>
+        <a-box width="1.8" height="0.25" depth="0.18" position="0 1.2 0" color="#e0af48"></a-box>
+        <a-box width="1.8" height="0.25" depth="0.18" position="0 -0.8 0" color="#e0af48"></a-box>
+      </a-entity>
+
+      <a-entity position="3.6 2.1 -13.9">
+        <a-box width="2.1" height="4.2" depth="0.14" color="#6b3811"></a-box>
+        <a-box width="1.7" height="3.8" depth="0.16" color="#9e5b1e"></a-box>
+        <a-box width="1.8" height="0.25" depth="0.18" position="0 1.2 0" color="#e0af48"></a-box>
+        <a-box width="1.8" height="0.25" depth="0.18" position="0 -0.8 0" color="#e0af48"></a-box>
+      </a-entity>
+
+      <!-- اللوحة الجدارية الذهبية الوسطى في صدر القاعة -->
+      <a-entity position="0 3.2 -13.9">
+        <a-box width="3.4" height="5.2" depth="0.15" color="#c9932c"></a-box>
+        <a-plane id="center-emblem" width="3.0" height="4.8" position="0 0 0.09" material="shader: flat"></a-plane>
+      </a-entity>
+
+      <!-- 7. حاوية الأعمدة الرخامية المذهبة والإضاءة الجانبية (تُبنى برمجياً) -->
+      <a-entity id="columns-container"></a-entity>
+
+      <!-- 8. الثريا الكريستالية الملكية المعلقة في منتصف السقف -->
+      <a-entity id="grand-chandelier" position="0 10.5 0">
+        <!-- سلسلة التعليق الذهبية -->
+        <a-cylinder radius="0.06" height="2.2" position="0 -1.1 0" color="#d4a037"></a-cylinder>
+        <!-- التاج العلوي -->
+        <a-cone radius-bottom="0.9" radius-top="0.2" height="0.7" position="0 -2.3 0" material="shader: flat; color: #fff3c4"></a-cone>
+        <!-- الطبقة الأولى الكبيرة -->
+        <a-torus radius="1.65" radius-tubular="0.08" rotation="90 0 0" position="0 -3.1 0" material="shader: flat; color: #ffe89e"></a-torus>
+        <a-cylinder radius="1.5" height="0.55" position="0 -3.1 0" material="shader: flat; color: #ffffff; opacity: 0.85; transparent: true"></a-cylinder>
+        <!-- الطبقة الثانية الوسطى -->
+        <a-torus radius="1.15" radius-tubular="0.07" rotation="90 0 0" position="0 -3.85 0" material="shader: flat; color: #ffe89e"></a-torus>
+        <a-cylinder radius="1.0" height="0.5" position="0 -3.85 0" material="shader: flat; color: #fffbe6; opacity: 0.9; transparent: true"></a-cylinder>
+        <!-- الطبقة السفلية المتدلية -->
+        <a-cone radius-bottom="0.1" radius-top="0.85" height="0.9" position="0 -4.5 0" material="shader: flat; color: #fff4cc"></a-cone>
+        <a-sphere radius="0.24" position="0 -5.05 0" material="shader: flat; color: #ffffff"></a-sphere>
+      </a-entity>
+
+      <!-- 9. منصة الكراسي الملكية الحمراء والمذهبة في صدر القاعة -->
+      <a-entity id="royal-seating" position="0 0 -12.3"></a-entity>
+
+      <!-- 10. المرشد الذكي ثلاثي الأبعاد (أفتار ثري دي اكسيس) -->
+      <a-entity id="ai-avatar" class="clickable" position="2.3 0 -9.5" rotation="0 -22 0" onclick="speakGuide()">
+        <!-- قاعدة دائرية ذهبية للأفتار -->
+        <a-cylinder radius="0.55" height="0.08" position="0 0.04 0" color="#d4a037"></a-cylinder>
+        <!-- الجسم (بدلة رسمية أنيقة) -->
+        <a-cylinder radius="0.26" height="1.05" position="0 0.85 0" color="#1e3a5f"></a-cylinder>
+        <!-- ربطة عنق ذهبية -->
+        <a-box width="0.08" height="0.45" depth="0.05" position="0 1.05 0.25" color="#f3c65f"></a-box>
+        <!-- الرأس -->
+        <a-sphere radius="0.22" position="0 1.62 0" color="#f5cfa0"></a-sphere>
+        <!-- الشعر -->
+        <a-sphere radius="0.225" position="0 1.67 -0.03" scale="1 0.9 1" color="#2c1e12"></a-sphere>
+        <!-- العينان -->
+        <a-sphere radius="0.025" position="-0.07 1.64 0.2" color="#1a1a1a"></a-sphere>
+        <a-sphere radius="0.025" position="0.07 1.64 0.2" color="#1a1a1a"></a-sphere>
+        <!-- الذراعان -->
+        <a-cylinder radius="0.07" height="0.65" position="-0.34 1.0 0.08" rotation="20 0 15" color="#1e3a5f"></a-cylinder>
+        <a-cylinder radius="0.07" height="0.65" position="0.34 1.0 0.15" rotation="-35 0 -15" color="#1e3a5f"></a-cylinder>
+        <!-- لافتة ترحيبية عائمة فوق المرشد -->
+        <a-entity position="0 2.18 0">
+          <a-plane id="avatar-sign" width="2.1" height="0.55" material="shader: flat"></a-plane>
+        </a-entity>
+      </a-entity>
+
+    </a-entity>
+  </a-scene>
+
+  <script>
+    // =========================================================================
+    // 1. مولد الخامات البرمجية (Procedural Textures) - يعمل 100% بدون صور خارجية
+    // =========================================================================
+    function createWoodFloorTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // أرضية خشب باركيه دافئ ولامع
+      ctx.fillStyle = '#9c5a25';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const tileSize = 128;
+      for (let y = 0; y < 512; y += tileSize) {
+        for (let x = 0; x < 512; x += tileSize) {
+          const isAlt = ((x / tileSize) + (y / tileSize)) % 2 === 0;
+          ctx.fillStyle = isAlt ? '#b36b30' : '#8c4d1c';
+          ctx.fillRect(x + 3, y + 3, tileSize - 6, tileSize - 6);
+
+          // إطار مربع داخلي للباركيه
+          ctx.strokeStyle = '#d48d46';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x + 12, y + 12, tileSize - 24, tileSize - 24);
+
+          // خطوط تعريق الخشب
+          ctx.strokeStyle = 'rgba(255, 224, 178, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x + 16, y + 32);
+          ctx.lineTo(x + tileSize - 16, y + 32);
+          ctx.moveTo(x + 16, y + 64);
+          ctx.lineTo(x + tileSize - 16, y + 64);
+          ctx.moveTo(x + 16, y + 96);
+          ctx.lineTo(x + tileSize - 16, y + 96);
+          ctx.stroke();
+        }
+      }
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    function createCarpetTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // أحمر ملكي غني
+      ctx.fillStyle = '#b8141a';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // حواف ذهبية وكريمية مزخرفة
+      ctx.fillStyle = '#f5ebd6';
+      ctx.fillRect(14, 0, 26, 512);
+      ctx.fillRect(472, 0, 26, 512);
+
+      ctx.fillStyle = '#d9a441';
+      ctx.fillRect(44, 0, 12, 512);
+      ctx.fillRect(456, 0, 12, 512);
+
+      // نقوش هندسية متكررة على الحواف
+      ctx.fillStyle = '#8f1116';
+      for (let y = 16; y < 512; y += 32) {
+        ctx.fillRect(21, y, 12, 12);
+        ctx.fillRect(479, y, 12, 12);
+      }
+
+      // ميدالية ذهبية خفيفة في الوسط
+      ctx.strokeStyle = 'rgba(243, 198, 95, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(256, 256, 90, 0, Math.PI * 2);
+      ctx.stroke();
+
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    function createGoldenWallTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // خلفية جدارية كريمية مذهبة مشرقة (بدون أي سواد)
+      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0, '#d6a449');
+      grad.addColorStop(0.5, '#e8c474');
+      grad.addColorStop(1, '#c99338');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // بانوهات وأقواس إسلامية مذهبة
+      ctx.strokeStyle = '#8f5f14';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(18, 18, 476, 476);
+
+      ctx.strokeStyle = '#fff3cf';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(30, 30, 452, 452);
+
+      // قوس زخرفي داخلي
+      ctx.beginPath();
+      ctx.arc(256, 190, 140, Math.PI, 0);
+      ctx.lineTo(396, 440);
+      ctx.lineTo(116, 440);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 246, 222, 0.35)';
+      ctx.fill();
+      ctx.strokeStyle = '#9c6816';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // شمسية زخرفية في أعلى القوس
+      ctx.beginPath();
+      ctx.arc(256, 185, 55, 0, Math.PI * 2);
+      ctx.fillStyle = '#f3c65f';
+      ctx.fill();
+      ctx.stroke();
+
+      // إزار رخامي سفلي
+      ctx.fillStyle = '#f2ead8';
+      ctx.fillRect(0, 430, 512, 82);
+      ctx.strokeStyle = '#b58124';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(12, 440, 488, 62);
+
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    function createCeilingTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // سقف خشبي مزخرف بمربعات ذهبية
+      ctx.fillStyle = '#8c5319';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const step = 128;
+      for (let y = 0; y < 512; y += step) {
+        for (let x = 0; x < 512; x += step) {
+          ctx.fillStyle = '#b57428';
+          ctx.fillRect(x + 8, y + 8, step - 16, step - 16);
+
+          ctx.strokeStyle = '#ffd97d';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(x + 14, y + 14, step - 28, step - 28);
+
+          // نجمة هندسية داخل كل مربع
+          ctx.fillStyle = '#fff0c2';
+          ctx.beginPath();
+          ctx.arc(x + step / 2, y + step / 2, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    function createSignTexture(title, subtitle) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 140;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#3d2208';
+      ctx.fillRect(0, 0, 512, 140);
+
+      ctx.strokeStyle = '#ffd97d';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, 500, 128);
+
+      ctx.fillStyle = '#ffd97d';
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 256, 60);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 24px Cairo, sans-serif';
+      ctx.fillText(subtitle, 256, 108);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    // =========================================================================
+    // 2. بناء عناصر البهو المتكررة (الأعمدة، الإضاءات الجدارية، الكراسي الملكية)
+    // =========================================================================
+    function buildPalaceDetails() {
+      // تطبيق الخامات المولدة
+      const woodTex = createWoodFloorTexture();
+      const carpetTex = createCarpetTexture();
+      const wallTex = createGoldenWallTexture();
+      const ceilingTex = createCeilingTexture();
+      const signTex = createSignTexture('ثري دي اكسيس', 'اضغط للتحدث مع المرشد');
+
+      const floorEl = document.getElementById('wood-floor');
+      floorEl.setAttribute('material', `src: ${woodTex}; repeat: 6 10; roughness: 0.35; metalness: 0.15`);
+
+      const carpetEl = document.getElementById('red-carpet');
+      carpetEl.setAttribute('material', `src: ${carpetTex}; repeat: 1 7; roughness: 0.75`);
+
+      const daisCarpetEl = document.getElementById('dais-carpet');
+      daisCarpetEl.setAttribute('material', `src: ${carpetTex}; repeat: 3 1; roughness: 0.75`);
+
+      const ceilingEl = document.getElementById('coffered-ceiling');
+      ceilingEl.setAttribute('material', `src: ${ceilingTex}; repeat: 4 7; shader: flat`);
+
+      ['wall-left', 'wall-right'].forEach(id => {
+        document.getElementById(id).setAttribute('material', `src: ${wallTex}; repeat: 5 1; shader: flat`);
+      });
+
+      ['wall-back', 'wall-front'].forEach(id => {
+        document.getElementById(id).setAttribute('material', `src: ${wallTex}; repeat: 3 1; shader: flat`);
+      });
+
+      document.getElementById('center-emblem').setAttribute('material', `src: ${wallTex}; repeat: 1 1; shader: flat`);
+      document.getElementById('avatar-sign').setAttribute('material', `src: ${signTex}; shader: flat`);
+
+      // بناء صفوف الأعمدة الرخامية المذهبة على الجانبين
+      const colsContainer = document.getElementById('columns-container');
+      const zPositions = [-11, -5.5, 0, 5.5, 11];
+
+      zPositions.forEach(z => {
+        [-7.35, 7.35].forEach(x => {
+          const colGroup = document.createElement('a-entity');
+          colGroup.setAttribute('position', `${x} 0 ${z}`);
+
+          // قاعدة العمود الرخامية المربعة
+          const base = document.createElement('a-box');
+          base.setAttribute('width', '1.05');
+          base.setAttribute('height', '1.2');
+          base.setAttribute('depth', '1.05');
+          base.setAttribute('position', '0 0.6 0');
+          base.setAttribute('color', '#e8dcc5');
+          colGroup.appendChild(base);
+
+          // طوق ذهبي فوق القاعدة
+          const lowerRing = document.createElement('a-cylinder');
+          lowerRing.setAttribute('radius', '0.46');
+          lowerRing.setAttribute('height', '0.25');
+          lowerRing.setAttribute('position', '0 1.32 0');
+          lowerRing.setAttribute('color', '#d9a441');
+          colGroup.appendChild(lowerRing);
+
+          // بدن العمود الرخامي المضيء
+          const shaft = document.createElement('a-cylinder');
+          shaft.setAttribute('radius', '0.38');
+          shaft.setAttribute('height', '7.6');
+          shaft.setAttribute('position', '0 5.2 0');
+          shaft.setAttribute('color', '#f7f1e3');
+          colGroup.appendChild(shaft);
+
+          // تاج العمود المذهب
+          const capital = document.createElement('a-box');
+          capital.setAttribute('width', '1.1');
+          capital.setAttribute('height', '0.9');
+          capital.setAttribute('depth', '1.1');
+          capital.setAttribute('position', '0 9.45 0');
+          capital.setAttribute('color', '#d9a441');
+          colGroup.appendChild(capital);
+
+          // مصباح جداري مضيء مثبت على العمود
+          const sconce = document.createElement('a-sphere');
+          const inwardOffset = x < 0 ? 0.48 : -0.48;
+          sconce.setAttribute('radius', '0.18');
+          sconce.setAttribute('position', `${inwardOffset} 3.2 0`);
+          sconce.setAttribute('material', 'shader: flat; color: #fff8d6');
+          colGroup.appendChild(sconce);
+
+          colsContainer.appendChild(colGroup);
+        });
+      });
+
+      // بناء الكراسي الملكية الحمراء والمذهبة في صدر القاعة
+      const seatingContainer = document.getElementById('royal-seating');
+      const chairX = [-4.5, -3.3, -2.1, -1.0, 0, 1.0, 2.1, 3.3, 4.5];
+
+      chairX.forEach(cx => {
+        const isCenterThrone = cx === 0;
+        const chair = document.createElement('a-entity');
+        chair.setAttribute('position', `${cx} 0 0`);
+
+        // المقعد الأحمر المخملي
+        const seat = document.createElement('a-box');
+        seat.setAttribute('width', isCenterThrone ? '0.85' : '0.68');
+        seat.setAttribute('height', '0.48');
+        seat.setAttribute('depth', '0.65');
+        seat.setAttribute('position', '0 0.24 0');
+        seat.setAttribute('color', '#b8141a');
+        chair.appendChild(seat);
+
+        // مسند الظهر الملكي
+        const back = document.createElement('a-box');
+        back.setAttribute('width', isCenterThrone ? '0.85' : '0.68');
+        back.setAttribute('height', isCenterThrone ? '1.35' : '1.05');
+        back.setAttribute('depth', '0.14');
+        back.setAttribute('position', `0 ${isCenterThrone ? 0.95 : 0.8} -0.26`);
+        back.setAttribute('color', '#b8141a');
+        chair.appendChild(back);
+
+        // إطار ذهبي للمسند
+        const goldFrame = document.createElement('a-box');
+        goldFrame.setAttribute('width', isCenterThrone ? '0.94' : '0.76');
+        goldFrame.setAttribute('height', isCenterThrone ? '1.44' : '1.14');
+        goldFrame.setAttribute('depth', '0.1');
+        goldFrame.setAttribute('position', `0 ${isCenterThrone ? 0.95 : 0.8} -0.29`);
+        goldFrame.setAttribute('color', '#e0af48');
+        chair.appendChild(goldFrame);
+
+        seatingContainer.appendChild(chair);
+      });
+    }
+
+    // =========================================================================
+    // 3. نظام الحركة والتجول بالأزرار (مستمر بالضغط المطول + لوحة المفاتيح)
+    // =========================================================================
+    const moveState = {
+      forward: false,
+      backward: false,
+      left: false,
+      right: false
+    };
+
+    const playerRig = document.getElementById('playerRig');
+    const mainCamera = document.getElementById('mainCamera');
+
+    // حدود القاعة لمنع الخروج من الجدران
+    const BOUNDS = {
+      minX: -6.3,
+      maxX: 6.3,
+      minZ: -10.8,
+      maxZ: 12.6
+    };
+
+    function bindNavButton(btnId, actionKey) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+
+      const startMove = (e) => {
+        e.preventDefault();
+        moveState[actionKey] = true;
+        btn.classList.add('pressed');
+      };
+
+      const stopMove = (e) => {
+        if (e) e.preventDefault();
+        moveState[actionKey] = false;
+        btn.classList.remove('pressed');
+      };
+
+      btn.addEventListener('mousedown', startMove);
+      btn.addEventListener('mouseup', stopMove);
+      btn.addEventListener('mouseleave', stopMove);
+
+      btn.addEventListener('touchstart', startMove, { passive: false });
+      btn.addEventListener('touchend', stopMove, { passive: false });
+      btn.addEventListener('touchcancel', stopMove, { passive: false });
+    }
+
+    bindNavButton('btn-forward', 'forward');
+    bindNavButton('btn-back', 'backward');
+    bindNavButton('btn-left', 'left');
+    bindNavButton('btn-right', 'right');
+
+    // دعم الأسهم في الكيبورد أيضاً
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') moveState.forward = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') moveState.backward = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveState.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveState.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') moveState.forward = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') moveState.backward = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveState.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveState.right = false;
+    });
+
+    // حلقة التحديث السلسة للحركة
+    let lastTime = performance.now();
+    function updateMovementLoop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      const moveSpeed = 4.6; // متر في الثانية
+      const turnSpeed = 85;  // درجة في الثانية
+
+      const rigRot = playerRig.getAttribute('rotation');
+      const camRot = mainCamera.getAttribute('rotation');
+
+      // الدوران يمين ويسار
+      if (moveState.left) {
+        rigRot.y += turnSpeed * dt;
+        playerRig.setAttribute('rotation', rigRot);
+      }
+      if (moveState.right) {
+        rigRot.y -= turnSpeed * dt;
+        playerRig.setAttribute('rotation', rigRot);
+      }
+
+      // التقدم للأمام والخلف حسب اتجاه النظر الكلي
+      if (moveState.forward || moveState.backward) {
+        const totalYawDeg = rigRot.y + (camRot ? camRot.y : 0);
+        const yawRad = THREE.MathUtils.degToRad(totalYawDeg);
+
+        const dir = moveState.forward ? -1 : 1;
+        const pos = playerRig.getAttribute('position');
+
+        let nextX = pos.x + Math.sin(yawRad) * moveSpeed * dt * dir;
+        let nextZ = pos.z + Math.cos(yawRad) * moveSpeed * dt * dir;
+
+        // تطبيق حدود الجدران
+        nextX = Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, nextX));
+        nextZ = Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, nextZ));
+
+        playerRig.setAttribute('position', { x: nextX, y: pos.y, z: nextZ });
+      }
+
+      requestAnimationFrame(updateMovementLoop);
+    }
+
+    // الانتقال السريع بين مناطق البهو
+    function teleportTo(x, y, z, rotY) {
+      playerRig.setAttribute('position', { x, y, z });
+      playerRig.setAttribute('rotation', { x: 0, y: rotY, z: 0 });
+      showGuideMessage('تم الانتقال بنجاح! يمكنك الآن التجول حولك بحرية باستخدام الأزرار.');
+    }
+
+    // زر النظر السريع للثريا والسقف
+    let lookingAtCeiling = false;
+    function toggleCeilingView() {
+      lookingAtCeiling = !lookingAtCeiling;
+      if (lookingAtCeiling) {
+        teleportTo(0, 1.65, 3.8, 0);
+        showGuideMessage('أنت الآن أسفل الثريا الكريستالية والسقف الخشبي المذهب. اسحب الشاشة للأعلى لمشاهدة تفاصيل السقف!');
+      } else {
+        teleportTo(0, 1.65, 11.5, 0);
+      }
+    }
+
+    // رسائل تفاعلية للمرشد الذكي
+    const guidePhrases = [
+      'أهلاً بك في البهو الرئيسي الملكي لمشروع ثري دي اكسيس! اضغط مطولاً على زر (أمام) للمشي على السجادة الحمراء.',
+      'تم تصميم هذا البهو بخامات برمجية خفيفة جداً ليعمل بسلاسة فائقة على الهواتف الذكية والمتصفحات.',
+      'يمكنك لاحقاً ربط أبواب هذه القاعة بغرف ومجالس إضافية مثل المجلس المزخرف أو الساحة الخارجية!',
+      'جرب أزرار الانتقال السريع في الأعلى للوصول الفوري إلى منصة الاستقبال أو أسفل الثريا.'
+    ];
+    let phraseIndex = 0;
+    let toastTimer = null;
+
+    function speakGuide() {
+      showGuideMessage(guidePhrases[phraseIndex]);
+      phraseIndex = (phraseIndex + 1) % guidePhrases.length;
+    }
+
+    function showGuideMessage(text) {
+      const toast = document.getElementById('guideToast');
+      const textEl = document.getElementById('guideText');
+      textEl.textContent = text;
+      toast.classList.add('show');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 5500);
+    }
+
+    // تهيئة المشهد عند التحميل
+    window.addEventListener('DOMContentLoaded', () => {
+      buildPalaceDetails();
+      requestAnimationFrame(updateMovementLoop);
+      setTimeout(() => {
+        showGuideMessage('مرحباً أستاذ عمر! اضغط مطولاً على أزرار (أمام / خلف / يسار / يمين) للتجول داخل البهو الملكي.');
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
