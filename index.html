@@ -3,17 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>البهو الرئيسي الملكي | ثري دي اكسيس - 3D Axis</title>
-  <!-- مكتبة A-Frame خفيفة وسريعة ومتوافقة مع الهواتف -->
-  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>ثري دي اكسيس | البهو الرئيسي الملكي - 3D Axis</title>
   <style>
+    /* إعادة ضبط شاملة وتوافق مع الهواتف بدون أي خطوط أو روابط خارجية */
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      font-family: 'Cairo', sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
     html, body {
@@ -22,114 +20,175 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #2b1d0e;
+      background: #f5e6c8;
     }
 
-    /* الشريط العلوي للمشروع ونقاط الانتقال السريع */
+    /* لوحة الرسم ثلاثية الأبعاد المدمجة */
+    #hallCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    /* الشريط العلوي للمشروع وأزرار الانتقال وتبديل الخامات */
     .top-hud {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 100;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 8px;
       pointer-events: none;
     }
 
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .brand-badge {
       pointer-events: auto;
-      background: linear-gradient(135deg, rgba(66, 40, 14, 0.88), rgba(112, 72, 22, 0.88));
-      border: 1.5px solid #f3c65f;
+      background: linear-gradient(135deg, rgba(84, 51, 16, 0.92), rgba(138, 88, 24, 0.92));
+      border: 1.5px solid #ffd97d;
       border-radius: 14px;
-      padding: 6px 14px;
-      color: #fff8e7;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(6px);
+      padding: 7px 14px;
+      color: #fffdf7;
+      box-shadow: 0 4px 14px rgba(60, 35, 8, 0.28);
+      max-width: 100%;
     }
 
     .brand-badge h1 {
       margin: 0;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      color: #ffd97d;
-      line-height: 1.2;
+      color: #ffe28a;
+      line-height: 1.25;
     }
 
     .brand-badge p {
-      margin: 0;
+      margin: 2px 0 0;
       font-size: 11px;
-      color: #f5e6c8;
+      color: #fff1d0;
     }
 
-    .teleport-bar {
+    .actions-row {
       pointer-events: auto;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hud-btn {
+      background: rgba(68, 40, 12, 0.88);
+      color: #fff3cc;
+      border: 1px solid #e6b44c;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .hud-btn:active, .hud-btn:hover {
+      background: #e6b44c;
+      color: #2b1704;
+      transform: scale(0.96);
+    }
+
+    .hud-btn.theme-btn {
+      background: linear-gradient(135deg, #1b5e63, #28828a);
+      border-color: #9be7ed;
+      color: #ffffff;
+    }
+
+    /* صندوق حوار المرشد الذكي التفاعلي */
+    .guide-modal {
+      position: fixed;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: 92%;
+      max-width: 430px;
+      background: rgba(255, 251, 240, 0.97);
+      border: 2px solid #c9932c;
+      border-radius: 18px;
+      padding: 12px 15px;
+      color: #382107;
+      box-shadow: 0 10px 28px rgba(56, 33, 7, 0.32);
+      display: none;
+    }
+
+    .guide-modal.show {
+      display: block;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #ebd5a7;
+      padding-bottom: 5px;
+    }
+
+    .guide-header strong {
+      font-size: 14px;
+      color: #8f5b0a;
+    }
+
+    .close-guide {
+      background: #ebd5a7;
+      border: none;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-weight: 800;
+      color: #4a2e08;
+      cursor: pointer;
+    }
+
+    .guide-body {
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .guide-topics {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    .tp-btn {
-      background: rgba(48, 28, 10, 0.82);
-      color: #ffe8a3;
-      border: 1px solid #d9a441;
-      border-radius: 12px;
-      padding: 6px 11px;
-      font-size: 12px;
+    .topic-chip {
+      background: #f5e2b8;
+      border: 1px solid #c9932c;
+      color: #452905;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
-      backdrop-filter: blur(4px);
     }
 
-    .tp-btn:hover, .tp-btn:active {
-      background: #d9a441;
-      color: #261504;
-      transform: scale(0.96);
-    }
-
-    /* صندوق حوار المرشد الذكي */
-    .guide-toast {
-      position: fixed;
-      top: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 105;
-      background: rgba(255, 250, 238, 0.96);
-      border: 2px solid #c9932c;
-      border-radius: 16px;
-      padding: 10px 18px;
-      max-width: 90%;
-      width: 420px;
-      text-align: center;
-      color: #3d2408;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .guide-toast.show {
-      display: block;
-    }
-
-    .guide-toast strong {
-      display: block;
-      color: #9e680c;
-      font-size: 14px;
-      margin-bottom: 3px;
-    }
-
-    .guide-toast span {
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translate(-50%, -8px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+    .topic-chip:active {
+      background: #c9932c;
+      color: #fff;
     }
 
     /* لوحة أزرار التجول السفلية */
@@ -138,48 +197,44 @@
       bottom: 34px;
       left: 0;
       right: 0;
-      z-index: 100;
+      z-index: 20;
       display: flex;
       justify-content: center;
-      align-items: center;
       pointer-events: none;
-      padding: 0 12px;
+      padding: 0 10px;
     }
 
     .nav-pad {
       pointer-events: auto;
       display: grid;
-      grid-template-columns: repeat(3, 68px);
-      grid-template-rows: repeat(2, 52px);
+      grid-template-columns: repeat(3, 72px);
+      grid-template-rows: repeat(2, 50px);
       gap: 8px;
-      background: rgba(38, 22, 8, 0.72);
-      padding: 10px;
+      background: rgba(54, 32, 10, 0.78);
+      padding: 9px;
       border-radius: 20px;
-      border: 1.5px solid rgba(243, 198, 95, 0.65);
-      backdrop-filter: blur(6px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 217, 125, 0.75);
+      box-shadow: 0 8px 22px rgba(40, 22, 5, 0.35);
     }
 
     .nav-btn {
-      background: linear-gradient(180deg, rgba(235, 184, 78, 0.92), rgba(179, 126, 32, 0.92));
-      border: 1px solid #fff0c2;
+      background: linear-gradient(180deg, #f5c85c, #c48b25);
+      border: 1px solid #fff3cf;
       border-radius: 13px;
-      color: #241303;
-      font-size: 13px;
+      color: #241302;
       font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-      transition: transform 0.1s ease, background 0.15s ease;
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.25);
       touch-action: manipulation;
     }
 
     .nav-btn:active, .nav-btn.pressed {
       transform: scale(0.92);
-      background: #ffe194;
+      background: #ffe69e;
     }
 
     .nav-btn .icon {
@@ -189,31 +244,30 @@
 
     .nav-btn .lbl {
       font-size: 11px;
-      line-height: 1.1;
       margin-top: 2px;
-    }
-
-    #btn-forward { grid-column: 2; grid-row: 1; }
-    #btn-left    { grid-column: 1; grid-row: 2; }
-    #btn-back    { grid-column: 2; grid-row: 2; }
-    #btn-right   { grid-column: 3; grid-row: 2; }
-
-    /* زر التفاعل مع المرشد في المنتصف العلوي للوحة */
-    #btn-guide {
-      grid-column: 3;
-      grid-row: 1;
-      background: linear-gradient(180deg, #b8292f, #7d1418);
-      color: #fff6db;
-      border-color: #f5c35b;
     }
 
     #btn-look-up {
       grid-column: 1;
       grid-row: 1;
-      background: rgba(94, 61, 24, 0.88);
-      color: #ffe7a8;
-      border-color: #c79438;
+      background: linear-gradient(180deg, #875724, #5c3914);
+      color: #ffebb8;
+      border-color: #d9a441;
     }
+
+    #btn-forward { grid-column: 2; grid-row: 1; }
+
+    #btn-guide {
+      grid-column: 3;
+      grid-row: 1;
+      background: linear-gradient(180deg, #c4272d, #8a1419);
+      color: #fff8e3;
+      border-color: #ffd97d;
+    }
+
+    #btn-left  { grid-column: 1; grid-row: 2; }
+    #btn-back  { grid-column: 2; grid-row: 2; }
+    #btn-right { grid-column: 3; grid-row: 2; }
 
     /* شريط حقوق المطور في الأسفل */
     .dev-footer {
@@ -221,82 +275,98 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 26px;
-      background: rgba(26, 15, 5, 0.92);
-      border-top: 1px solid rgba(217, 164, 65, 0.5);
-      color: #f3d799;
+      min-height: 26px;
+      background: rgba(38, 22, 7, 0.94);
+      border-top: 1px solid rgba(230, 180, 76, 0.65);
+      color: #ffe7ad;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 110;
-      padding: 0 8px;
+      z-index: 25;
+      padding: 2px 8px;
       text-align: center;
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 400px) {
       .nav-pad {
-        grid-template-columns: repeat(3, 62px);
-        grid-template-rows: repeat(2, 48px);
+        grid-template-columns: repeat(3, 64px);
+        grid-template-rows: repeat(2, 46px);
         gap: 6px;
-        padding: 8px;
+        padding: 7px;
       }
       .brand-badge h1 { font-size: 13px; }
-      .tp-btn { font-size: 11px; padding: 5px 8px; }
+      .hud-btn { font-size: 11px; padding: 5px 8px; }
     }
   </style>
 </head>
 <body>
 
+  <!-- لوحة العرض ثلاثية الأبعاد ذاتية الإضاءة -->
+  <canvas id="hallCanvas"></canvas>
+
   <!-- الشريط العلوي -->
   <div class="top-hud">
-    <div class="brand-badge">
-      <h1>ثري دي اكسيس | البهو الرئيسي الملكي</h1>
-      <p>نموذج تدريبي خفيف للتحكم والتجول ثلاثي الأبعاد</p>
+    <div class="header-row">
+      <div class="brand-badge">
+        <h1>ثري دي اكسيس | البهو الرئيسي الملكي - 3D Axis</h1>
+        <p>نموذج تدريبي خفيف للتحكم والتجول ثلاثي الأبعاد (يعمل أوفلاين 100%)</p>
+      </div>
     </div>
-    <div class="teleport-bar">
-      <button class="tp-btn" onclick="teleportTo(0, 1.65, 11.5, 0)">🚪 المدخل</button>
-      <button class="tp-btn" onclick="teleportTo(0, 1.65, 2.5, 0)">✨ أسفل الثريا</button>
-      <button class="tp-btn" onclick="teleportTo(0, 1.85, -7.5, 0)">👑 منصة الاستقبال</button>
+    <div class="actions-row">
+      <button class="hud-btn" onclick="teleportTo(0, 11.5, 0, 0)">🚪 المدخل</button>
+      <button class="hud-btn" onclick="teleportTo(0, 3.2, 0, 0.12)">✨ أسفل الثريا</button>
+      <button class="hud-btn" onclick="teleportTo(0, -6.8, 0, -0.04)">👑 منصة الاستقبال</button>
+      <button class="hud-btn theme-btn" onclick="cycleTheme()">🎨 تبديل الخامات (<span id="themeName">ذهبي ملكي</span>)</button>
     </div>
   </div>
 
-  <!-- رسالة المرشد الافتراضي -->
-  <div id="guideToast" class="guide-toast">
-    <strong>🤖 المرشد الذكي - ثري دي اكسيس</strong>
-    <span id="guideText">أهلاً وسهلاً بك في البهو الملكي الذهبي! استخدم الأزرار بالأسفل للتجول بحرية داخل القاعة.</span>
+  <!-- نافذة المرشد الذكي التفاعلية -->
+  <div id="guideModal" class="guide-modal show">
+    <div class="guide-header">
+      <strong>🤖 المرشد الذكي - ثري دي اكسيس</strong>
+      <button class="close-guide" onclick="toggleGuide(false)">✕</button>
+    </div>
+    <div id="guideText" class="guide-body">
+      أهلاً بك يا أستاذ عمر! تم بناء هذا البهو بمحرك ثلاثي الأبعاد ذاتي الإضاءة يعمل فوراً بدون إنترنت. اضغط مطولاً على أزرار (أمام / خلف / يسار / يمين) للتجول أو اسحب الشاشة للالتفات!
+    </div>
+    <div class="guide-topics">
+      <button class="topic-chip" onclick="setGuideTopic('hall')">🏛️ عن البهو الملكي</button>
+      <button class="topic-chip" onclick="setGuideTopic('sections')">🧭 أقسام ثري دي اكسيس</button>
+      <button class="topic-chip" onclick="setGuideTopic('steps')">🛠️ خطوات التصميم</button>
+    </div>
   </div>
 
-  <!-- لوحة أزرار التجول -->
+  <!-- لوحة أزرار التحكم والتجول -->
   <div class="controls-wrapper">
     <div class="nav-pad">
-      <button id="btn-look-up" class="nav-btn" onclick="toggleCeilingView()" title="النظر للثريا والسقف">
-        <span class="icon">🏛️</span>
+      <button id="btn-look-up" class="nav-btn" onclick="toggleCeilingLook()">
+        <span class="icon">✨</span>
         <span class="lbl">الثريا</span>
       </button>
 
-      <button id="btn-forward" class="nav-btn" data-action="forward">
+      <button id="btn-forward" class="nav-btn">
         <span class="icon">▲</span>
         <span class="lbl">أمام</span>
       </button>
 
-      <button id="btn-guide" class="nav-btn" onclick="speakGuide()">
+      <button id="btn-guide" class="nav-btn" onclick="toggleGuide(true)">
         <span class="icon">💬</span>
         <span class="lbl">المرشد</span>
       </button>
 
-      <button id="btn-left" class="nav-btn" data-action="left">
+      <button id="btn-left" class="nav-btn">
         <span class="icon">↺</span>
         <span class="lbl">يسار</span>
       </button>
 
-      <button id="btn-back" class="nav-btn" data-action="backward">
+      <button id="btn-back" class="nav-btn">
         <span class="icon">▼</span>
         <span class="lbl">خلف</span>
       </button>
 
-      <button id="btn-right" class="nav-btn" data-action="right">
+      <button id="btn-right" class="nav-btn">
         <span class="icon">↻</span>
         <span class="lbl">يمين</span>
       </button>
@@ -308,579 +378,704 @@
     تصميم المطور الأستاذ عمر حسان عبره | 00967737219181 &nbsp;•&nbsp; مشروع ثري دي اكسيس
   </div>
 
-  <!-- المشهد ثلاثي الأبعاد -->
-  <a-scene
-    renderer="antialias: true; colorManagement: true; precision: mediump;"
-    vr-mode-ui="enabled: false"
-    loading-screen="dotsColor: #ffd97d; backgroundColor: #2b1d0e"
-  >
-    <a-assets id="procedural-assets">
-      <!-- سيتم حقن الخامات المولدة برمجياً هنا -->
-    </a-assets>
-
-    <!-- إضاءة شاملة مشرقة تمنع أي سواد أو ظلام في الجدران والزوايا -->
-    <a-light type="ambient" color="#fff4dc" intensity="1.05"></a-light>
-    <a-light type="hemisphere" color="#fff9eb" groundColor="#c99b52" intensity="0.65"></a-light>
-    <a-light type="point" color="#ffdfa0" intensity="0.9" distance="32" position="0 8.5 0"></a-light>
-    <a-light type="point" color="#ffe7b8" intensity="0.65" distance="22" position="0 5 -10"></a-light>
-    <a-light type="point" color="#ffe7b8" intensity="0.65" distance="22" position="0 5 10"></a-light>
-
-    <!-- السماء المحيطة للنوافذ العلوية -->
-    <a-sky color="#d9ecff"></a-sky>
-
-    <!-- حاوية اللاعب والكاميرا -->
-    <a-entity id="playerRig" position="0 1.65 11.5" rotation="0 0 0">
-      <a-camera id="mainCamera" look-controls="magicWindowTrackingEnabled: false" wasd-controls="enabled: false">
-        <!-- مؤشر تفاعل بسيط -->
-        <a-cursor
-          fuse="false"
-          raycaster="objects: .clickable"
-          material="color: #ffd97d; shader: flat; opacity: 0.75"
-          geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.014"
-        ></a-cursor>
-      </a-camera>
-    </a-entity>
-
-    <!-- ================= هيكل البهو الملكي ================= -->
-    <a-entity id="palace-hall">
-      <!-- 1. الأرضية الخشبية اللامعة -->
-      <a-plane
-        id="wood-floor"
-        position="0 0 0"
-        rotation="-90 0 0"
-        width="16"
-        height="28"
-        material="shader: standard; roughness: 0.35; metalness: 0.15"
-      ></a-plane>
-
-      <!-- 2. السجاد الملكي الأحمر في المنتصف -->
-      <a-plane
-        id="red-carpet"
-        position="0 0.015 1.5"
-        rotation="-90 0 0"
-        width="3.2"
-        height="23"
-        material="shader: standard; roughness: 0.75"
-      ></a-plane>
-
-      <!-- سجادة منصة الاستقبال العرضية في صدر القاعة -->
-      <a-plane
-        id="dais-carpet"
-        position="0 0.02 -10.5"
-        rotation="-90 0 0"
-        width="11"
-        height="4.8"
-        material="shader: standard; roughness: 0.75"
-      ></a-plane>
-
-      <!-- 3. السقف الخشبي المزخرف المذهب -->
-      <a-plane
-        id="coffered-ceiling"
-        position="0 10.5 0"
-        rotation="90 0 0"
-        width="16"
-        height="28"
-        material="shader: flat"
-      ></a-plane>
-
-      <!-- 4. الجدار الأيمن والجدار الأيسر مزخرفان بالذهب والنقوش الإسلامية -->
-      <a-plane
-        id="wall-left"
-        position="-8 5.25 0"
-        rotation="0 90 0"
-        width="28"
-        height="10.5"
-        material="shader: flat"
-      ></a-plane>
-
-      <a-plane
-        id="wall-right"
-        position="8 5.25 0"
-        rotation="0 -90 0"
-        width="28"
-        height="10.5"
-        material="shader: flat"
-      ></a-plane>
-
-      <!-- 5. الجدار الخلفي (صدر القاعة الملكي) -->
-      <a-plane
-        id="wall-back"
-        position="0 5.25 -14"
-        rotation="0 0 0"
-        width="16"
-        height="10.5"
-        material="shader: flat"
-      ></a-plane>
-
-      <!-- 6. الجدار الأمامي (خلف نقطة البداية عند المدخل) -->
-      <a-plane
-        id="wall-front"
-        position="0 5.25 14"
-        rotation="0 180 0"
-        width="16"
-        height="10.5"
-        material="shader: flat"
-      ></a-plane>
-
-      <!-- النوافذ المقوسة العلوية المضيئة في الجدار الخلفي -->
-      <a-entity position="-3.4 7.6 -13.92">
-        <a-box width="1.7" height="2.4" depth="0.1" color="#8c621b"></a-box>
-        <a-plane width="1.4" height="2.1" position="0 0 0.06" material="shader: flat; color: #e8f5ff"></a-plane>
-        <a-cylinder radius="0.85" height="0.1" rotation="90 0 0" position="0 1.2 0" color="#8c621b"></a-cylinder>
-        <a-circle radius="0.7" position="0 1.2 0.06" material="shader: flat; color: #e8f5ff"></a-circle>
-      </a-entity>
-
-      <a-entity position="3.4 7.6 -13.92">
-        <a-box width="1.7" height="2.4" depth="0.1" color="#8c621b"></a-box>
-        <a-plane width="1.4" height="2.1" position="0 0 0.06" material="shader: flat; color: #e8f5ff"></a-plane>
-        <a-cylinder radius="0.85" height="0.1" rotation="90 0 0" position="0 1.2 0" color="#8c621b"></a-cylinder>
-        <a-circle radius="0.7" position="0 1.2 0.06" material="shader: flat; color: #e8f5ff"></a-circle>
-      </a-entity>
-
-      <!-- الأبواب الخشبية الملكية المذهبة في صدر القاعة -->
-      <a-entity position="-3.6 2.1 -13.9">
-        <a-box width="2.1" height="4.2" depth="0.14" color="#6b3811"></a-box>
-        <a-box width="1.7" height="3.8" depth="0.16" color="#9e5b1e"></a-box>
-        <a-box width="1.8" height="0.25" depth="0.18" position="0 1.2 0" color="#e0af48"></a-box>
-        <a-box width="1.8" height="0.25" depth="0.18" position="0 -0.8 0" color="#e0af48"></a-box>
-      </a-entity>
-
-      <a-entity position="3.6 2.1 -13.9">
-        <a-box width="2.1" height="4.2" depth="0.14" color="#6b3811"></a-box>
-        <a-box width="1.7" height="3.8" depth="0.16" color="#9e5b1e"></a-box>
-        <a-box width="1.8" height="0.25" depth="0.18" position="0 1.2 0" color="#e0af48"></a-box>
-        <a-box width="1.8" height="0.25" depth="0.18" position="0 -0.8 0" color="#e0af48"></a-box>
-      </a-entity>
-
-      <!-- اللوحة الجدارية الذهبية الوسطى في صدر القاعة -->
-      <a-entity position="0 3.2 -13.9">
-        <a-box width="3.4" height="5.2" depth="0.15" color="#c9932c"></a-box>
-        <a-plane id="center-emblem" width="3.0" height="4.8" position="0 0 0.09" material="shader: flat"></a-plane>
-      </a-entity>
-
-      <!-- 7. حاوية الأعمدة الرخامية المذهبة والإضاءة الجانبية (تُبنى برمجياً) -->
-      <a-entity id="columns-container"></a-entity>
-
-      <!-- 8. الثريا الكريستالية الملكية المعلقة في منتصف السقف -->
-      <a-entity id="grand-chandelier" position="0 10.5 0">
-        <!-- سلسلة التعليق الذهبية -->
-        <a-cylinder radius="0.06" height="2.2" position="0 -1.1 0" color="#d4a037"></a-cylinder>
-        <!-- التاج العلوي -->
-        <a-cone radius-bottom="0.9" radius-top="0.2" height="0.7" position="0 -2.3 0" material="shader: flat; color: #fff3c4"></a-cone>
-        <!-- الطبقة الأولى الكبيرة -->
-        <a-torus radius="1.65" radius-tubular="0.08" rotation="90 0 0" position="0 -3.1 0" material="shader: flat; color: #ffe89e"></a-torus>
-        <a-cylinder radius="1.5" height="0.55" position="0 -3.1 0" material="shader: flat; color: #ffffff; opacity: 0.85; transparent: true"></a-cylinder>
-        <!-- الطبقة الثانية الوسطى -->
-        <a-torus radius="1.15" radius-tubular="0.07" rotation="90 0 0" position="0 -3.85 0" material="shader: flat; color: #ffe89e"></a-torus>
-        <a-cylinder radius="1.0" height="0.5" position="0 -3.85 0" material="shader: flat; color: #fffbe6; opacity: 0.9; transparent: true"></a-cylinder>
-        <!-- الطبقة السفلية المتدلية -->
-        <a-cone radius-bottom="0.1" radius-top="0.85" height="0.9" position="0 -4.5 0" material="shader: flat; color: #fff4cc"></a-cone>
-        <a-sphere radius="0.24" position="0 -5.05 0" material="shader: flat; color: #ffffff"></a-sphere>
-      </a-entity>
-
-      <!-- 9. منصة الكراسي الملكية الحمراء والمذهبة في صدر القاعة -->
-      <a-entity id="royal-seating" position="0 0 -12.3"></a-entity>
-
-      <!-- 10. المرشد الذكي ثلاثي الأبعاد (أفتار ثري دي اكسيس) -->
-      <a-entity id="ai-avatar" class="clickable" position="2.3 0 -9.5" rotation="0 -22 0" onclick="speakGuide()">
-        <!-- قاعدة دائرية ذهبية للأفتار -->
-        <a-cylinder radius="0.55" height="0.08" position="0 0.04 0" color="#d4a037"></a-cylinder>
-        <!-- الجسم (بدلة رسمية أنيقة) -->
-        <a-cylinder radius="0.26" height="1.05" position="0 0.85 0" color="#1e3a5f"></a-cylinder>
-        <!-- ربطة عنق ذهبية -->
-        <a-box width="0.08" height="0.45" depth="0.05" position="0 1.05 0.25" color="#f3c65f"></a-box>
-        <!-- الرأس -->
-        <a-sphere radius="0.22" position="0 1.62 0" color="#f5cfa0"></a-sphere>
-        <!-- الشعر -->
-        <a-sphere radius="0.225" position="0 1.67 -0.03" scale="1 0.9 1" color="#2c1e12"></a-sphere>
-        <!-- العينان -->
-        <a-sphere radius="0.025" position="-0.07 1.64 0.2" color="#1a1a1a"></a-sphere>
-        <a-sphere radius="0.025" position="0.07 1.64 0.2" color="#1a1a1a"></a-sphere>
-        <!-- الذراعان -->
-        <a-cylinder radius="0.07" height="0.65" position="-0.34 1.0 0.08" rotation="20 0 15" color="#1e3a5f"></a-cylinder>
-        <a-cylinder radius="0.07" height="0.65" position="0.34 1.0 0.15" rotation="-35 0 -15" color="#1e3a5f"></a-cylinder>
-        <!-- لافتة ترحيبية عائمة فوق المرشد -->
-        <a-entity position="0 2.18 0">
-          <a-plane id="avatar-sign" width="2.1" height="0.55" material="shader: flat"></a-plane>
-        </a-entity>
-      </a-entity>
-
-    </a-entity>
-  </a-scene>
-
   <script>
     // =========================================================================
-    // 1. مولد الخامات البرمجية (Procedural Textures) - يعمل 100% بدون صور خارجية
+    // محرك ثلاثي الأبعاد مدمج بالكامل (Zero-Dependency 3D Projection Engine)
+    // يعمل بإضاءة ذاتية 100% أوفلاين بدون أي مكتبات خارجية أو تحميل شبكي
     // =========================================================================
-    function createWoodFloorTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
+    const canvas = document.getElementById('hallCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
 
-      // أرضية خشب باركيه دافئ ولامع
-      ctx.fillStyle = '#9c5a25';
-      ctx.fillRect(0, 0, 512, 512);
+    let W = window.innerWidth;
+    let H = window.innerHeight;
 
-      const tileSize = 128;
-      for (let y = 0; y < 512; y += tileSize) {
-        for (let x = 0; x < 512; x += tileSize) {
-          const isAlt = ((x / tileSize) + (y / tileSize)) % 2 === 0;
-          ctx.fillStyle = isAlt ? '#b36b30' : '#8c4d1c';
-          ctx.fillRect(x + 3, y + 3, tileSize - 6, tileSize - 6);
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-          // إطار مربع داخلي للباركيه
-          ctx.strokeStyle = '#d48d46';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x + 12, y + 12, tileSize - 24, tileSize - 24);
+    // =========================================================================
+    // 1. أنظمة الخامات والألوان (تبديل حي للخامات للتدريب على التصميم)
+    // =========================================================================
+    const THEMES = [
+      {
+        name: 'ذهبي ملكي',
+        wallMain: '#e8c474',
+        wallAlt: '#d4a64a',
+        wallTrim: '#9e6814',
+        wallArch: '#fff4d4',
+        dado: '#f5ebd6',
+        floorA: '#b86e32',
+        floorB: '#94511e',
+        floorBorder: '#e39e54',
+        carpet: '#b8141a',
+        carpetBorder: '#f5c85c',
+        ceilingBase: '#a86522',
+        ceilingPanel: '#d9993c',
+        colShaft: '#faf3e3',
+        colGold: '#d9a441'
+      },
+      {
+        name: 'رخام سماوي',
+        wallMain: '#d8e8f2',
+        wallAlt: '#b8d4e6',
+        wallTrim: '#3a6b8c',
+        wallArch: '#ffffff',
+        dado: '#eef5f9',
+        floorA: '#9e7348',
+        floorB: '#7d5732',
+        floorBorder: '#cfa372',
+        carpet: '#1a4c7a',
+        carpetBorder: '#f5d276',
+        ceilingBase: '#497391',
+        ceilingPanel: '#8eb6d1',
+        colShaft: '#ffffff',
+        colGold: '#e0b34c'
+      },
+      {
+        name: 'زمردي دافئ',
+        wallMain: '#cbe3d4',
+        wallAlt: '#a5ccb4',
+        wallTrim: '#2d6647',
+        wallArch: '#f5fcf7',
+        dado: '#edf7f0',
+        floorA: '#a6632c',
+        floorB: '#82491b',
+        floorBorder: '#d99757',
+        carpet: '#8f1922',
+        carpetBorder: '#f2c85b',
+        ceilingBase: '#386b4e',
+        ceilingPanel: '#7fb393',
+        colShaft: '#f7fbf8',
+        colGold: '#dba63b'
+      }
+    ];
+    let currentThemeIdx = 0;
 
-          // خطوط تعريق الخشب
-          ctx.strokeStyle = 'rgba(255, 224, 178, 0.22)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(x + 16, y + 32);
-          ctx.lineTo(x + tileSize - 16, y + 32);
-          ctx.moveTo(x + 16, y + 64);
-          ctx.lineTo(x + tileSize - 16, y + 64);
-          ctx.moveTo(x + 16, y + 96);
-          ctx.lineTo(x + tileSize - 16, y + 96);
-          ctx.stroke();
+    function cycleTheme() {
+      currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
+      document.getElementById('themeName').textContent = THEMES[currentThemeIdx].name;
+    }
+
+    // =========================================================================
+    // 2. حالة الكاميرا واللاعب داخل البهو
+    // =========================================================================
+    const player = {
+      x: 0,
+      y: 1.75,   // ارتفاع عين الزائر (متر)
+      z: 11.5,   // البداية عند مدخل القاعة
+      yaw: 0,    // زاوية الالتفات الأفقية (0 = ينظر نحو منصة الاستقبال -Z)
+      pitch: 0.03 // زاوية النظر الرأسية
+    };
+
+    const HALL = {
+      halfW: 7.5,   // عرض القاعة 15 متر
+      height: 10.0, // ارتفاع السقف 10 متر
+      minZ: -13.5,  // الجدار الخلفي (صدر القاعة)
+      maxZ: 13.5    // الجدار الأمامي (المدخل)
+    };
+
+    // إحداثيات الشاشة للمرشد الذكي للكشف عن النقر عليه
+    let avatarScreenBounds = { x: 0, y: 0, r: 0, visible: false };
+
+    // =========================================================================
+    // 3. دوال الإسقاط ثلاثي الأبعاد (3D World -> 2D Screen)
+    // =========================================================================
+    function worldToCamera(wx, wy, wz) {
+      const dx = wx - player.x;
+      const dy = wy - player.y;
+      const dz = wz - player.z;
+
+      const cosY = Math.cos(player.yaw);
+      const sinY = Math.sin(player.yaw);
+
+      // دوران أفقي (Yaw) حيث الأمام هو -Z
+      const rx = dx * cosY + dz * sinY;
+      const rz = -dx * sinY + dz * cosY;
+
+      // دوران رأسي بسيط (Pitch)
+      const cosP = Math.cos(player.pitch);
+      const sinP = Math.sin(player.pitch);
+      const ry = dy * cosP + rz * sinP;
+      const fz = -dy * sinP + rz * cosP;
+
+      return { x: rx, y: ry, z: -fz }; // z موجب أمام الكاميرا
+    }
+
+    function projectPoint(camPt) {
+      const fov = Math.min(W, H) * 0.85;
+      const z = Math.max(camPt.z, 0.12);
+      const scale = fov / z;
+      return {
+        x: W * 0.5 + camPt.x * scale,
+        y: H * 0.5 - camPt.y * scale,
+        scale: scale,
+        z: camPt.z
+      };
+    }
+
+    // قص المضلع على مستوى الكاميرا القريب (Near Plane Clipping) لمنع تشوه الزوايا
+    function clipPolygonNear(pts, nearZ = 0.15) {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const curr = pts[i];
+        const next = pts[(i + 1) % pts.length];
+        const currIn = curr.z >= nearZ;
+        const nextIn = next.z >= nearZ;
+
+        if (currIn && nextIn) {
+          out.push(next);
+        } else if (currIn && !nextIn) {
+          const t = (nearZ - curr.z) / (next.z - curr.z);
+          out.push({
+            x: curr.x + t * (next.x - curr.x),
+            y: curr.y + t * (next.y - curr.y),
+            z: nearZ
+          });
+        } else if (!currIn && nextIn) {
+          const t = (nearZ - curr.z) / (next.z - curr.z);
+          out.push({
+            x: curr.x + t * (next.x - curr.x),
+            y: curr.y + t * (next.y - curr.y),
+            z: nearZ
+          });
+          out.push(next);
         }
       }
-      return canvas.toDataURL('image/jpeg', 0.85);
+      return out;
     }
 
-    function createCarpetTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
+    function drawQuad3D(worldPts, fillStyle, strokeStyle = null, lineWidth = 1) {
+      const camPts = worldPts.map(p => worldToCamera(p[0], p[1], p[2]));
+      if (camPts.every(p => p.z < 0.15)) return null;
 
-      // أحمر ملكي غني
-      ctx.fillStyle = '#b8141a';
-      ctx.fillRect(0, 0, 512, 512);
+      const clipped = clipPolygonNear(camPts, 0.15);
+      if (clipped.length < 3) return null;
 
-      // حواف ذهبية وكريمية مزخرفة
-      ctx.fillStyle = '#f5ebd6';
-      ctx.fillRect(14, 0, 26, 512);
-      ctx.fillRect(472, 0, 26, 512);
+      const proj = clipped.map(projectPoint);
 
-      ctx.fillStyle = '#d9a441';
-      ctx.fillRect(44, 0, 12, 512);
-      ctx.fillRect(456, 0, 12, 512);
-
-      // نقوش هندسية متكررة على الحواف
-      ctx.fillStyle = '#8f1116';
-      for (let y = 16; y < 512; y += 32) {
-        ctx.fillRect(21, y, 12, 12);
-        ctx.fillRect(479, y, 12, 12);
+      ctx.beginPath();
+      ctx.moveTo(proj[0].x, proj[0].y);
+      for (let i = 1; i < proj.length; i++) {
+        ctx.lineTo(proj[i].x, proj[i].y);
       }
-
-      // ميدالية ذهبية خفيفة في الوسط
-      ctx.strokeStyle = 'rgba(243, 198, 95, 0.35)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(256, 256, 90, 0, Math.PI * 2);
-      ctx.stroke();
-
-      return canvas.toDataURL('image/jpeg', 0.85);
-    }
-
-    function createGoldenWallTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-
-      // خلفية جدارية كريمية مذهبة مشرقة (بدون أي سواد)
-      const grad = ctx.createLinearGradient(0, 0, 0, 512);
-      grad.addColorStop(0, '#d6a449');
-      grad.addColorStop(0.5, '#e8c474');
-      grad.addColorStop(1, '#c99338');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 512, 512);
-
-      // بانوهات وأقواس إسلامية مذهبة
-      ctx.strokeStyle = '#8f5f14';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(18, 18, 476, 476);
-
-      ctx.strokeStyle = '#fff3cf';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(30, 30, 452, 452);
-
-      // قوس زخرفي داخلي
-      ctx.beginPath();
-      ctx.arc(256, 190, 140, Math.PI, 0);
-      ctx.lineTo(396, 440);
-      ctx.lineTo(116, 440);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 246, 222, 0.35)';
-      ctx.fill();
-      ctx.strokeStyle = '#9c6816';
-      ctx.lineWidth = 5;
-      ctx.stroke();
 
-      // شمسية زخرفية في أعلى القوس
-      ctx.beginPath();
-      ctx.arc(256, 185, 55, 0, Math.PI * 2);
-      ctx.fillStyle = '#f3c65f';
-      ctx.fill();
-      ctx.stroke();
-
-      // إزار رخامي سفلي
-      ctx.fillStyle = '#f2ead8';
-      ctx.fillRect(0, 430, 512, 82);
-      ctx.strokeStyle = '#b58124';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(12, 440, 488, 62);
-
-      return canvas.toDataURL('image/jpeg', 0.85);
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+      return proj;
     }
 
-    function createCeilingTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
+    function drawBox3D(cx, cy, cz, w, h, d, colors) {
+      const hw = w / 2, hh = h / 2, hd = d / 2;
+      const faces = [];
 
-      // سقف خشبي مزخرف بمربعات ذهبية
-      ctx.fillStyle = '#8c5319';
-      ctx.fillRect(0, 0, 512, 512);
+      // الوجه الأمامي (+Z)
+      if (player.z > cz + hd) {
+        faces.push({
+          z: cz + hd,
+          color: colors.front || colors.side,
+          pts: [
+            [cx - hw, cy - hh, cz + hd],
+            [cx + hw, cy - hh, cz + hd],
+            [cx + hw, cy + hh, cz + hd],
+            [cx - hw, cy + hh, cz + hd]
+          ]
+        });
+      }
+      // الوجه الخلفي (-Z)
+      if (player.z < cz - hd) {
+        faces.push({
+          z: cz - hd,
+          color: colors.back || colors.side,
+          pts: [
+            [cx + hw, cy - hh, cz - hd],
+            [cx - hw, cy - hh, cz - hd],
+            [cx - hw, cy + hh, cz - hd],
+            [cx + hw, cy + hh, cz - hd]
+          ]
+        });
+      }
+      // الوجه الأيمن (+X)
+      if (player.x > cx + hw) {
+        faces.push({
+          z: cz,
+          color: colors.side,
+          pts: [
+            [cx + hw, cy - hh, cz + hd],
+            [cx + hw, cy - hh, cz - hd],
+            [cx + hw, cy + hh, cz - hd],
+            [cx + hw, cy + hh, cz + hd]
+          ]
+        });
+      }
+      // الوجه الأيسر (-X)
+      if (player.x < cx - hw) {
+        faces.push({
+          z: cz,
+          color: colors.side,
+          pts: [
+            [cx - hw, cy - hh, cz - hd],
+            [cx - hw, cy - hh, cz + hd],
+            [cx - hw, cy + hh, cz + hd],
+            [cx - hw, cy + hh, cz - hd]
+          ]
+        });
+      }
+      // الوجه العلوي (+Y)
+      if (player.y > cy + hh && colors.top) {
+        faces.push({
+          z: cz,
+          color: colors.top,
+          pts: [
+            [cx - hw, cy + hh, cz + hd],
+            [cx + hw, cy + hh, cz + hd],
+            [cx + hw, cy + hh, cz - hd],
+            [cx - hw, cy + hh, cz - hd]
+          ]
+        });
+      }
 
-      const step = 128;
-      for (let y = 0; y < 512; y += step) {
-        for (let x = 0; x < 512; x += step) {
-          ctx.fillStyle = '#b57428';
-          ctx.fillRect(x + 8, y + 8, step - 16, step - 16);
+      faces.forEach(f => drawQuad3D(f.pts, f.color, colors.stroke || null, 1));
+    }
 
-          ctx.strokeStyle = '#ffd97d';
-          ctx.lineWidth = 4;
-          ctx.strokeRect(x + 14, y + 14, step - 28, step - 28);
+    // =========================================================================
+    // 4. رسم المشهد الملكي الكامل (60 إطار/ثانية ذاتي الإضاءة)
+    // =========================================================================
+    function renderScene(timeMs) {
+      const T = THEMES[currentThemeIdx];
 
-          // نجمة هندسية داخل كل مربع
-          ctx.fillStyle = '#fff0c2';
-          ctx.beginPath();
-          ctx.arc(x + step / 2, y + step / 2, 16, 0, Math.PI * 2);
-          ctx.fill();
+      // خلفية مشرقة احتياطية
+      ctx.fillStyle = T.wallMain;
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. الأرضية الخشبية بنظام البلاطات الهندسية (الباركيه الملكي)
+      const tileW = 2.5;
+      const tileD = 3.0;
+      for (let ix = -3; ix < 3; ix++) {
+        const x1 = ix * tileW;
+        const x2 = (ix + 1) * tileW;
+        for (let iz = -4.5; iz < 4.5; iz += 1) {
+          const z1 = iz * tileD;
+          const z2 = (iz + 1) * tileD;
+          const isAlt = (Math.abs(ix) + Math.abs(Math.round(iz))) % 2 === 0;
+          drawQuad3D(
+            [[x1, 0, z1], [x2, 0, z1], [x2, 0, z2], [x1, 0, z2]],
+            isAlt ? T.floorA : T.floorB,
+            T.floorBorder,
+            0.8
+          );
         }
       }
-      return canvas.toDataURL('image/jpeg', 0.85);
-    }
 
-    function createSignTexture(title, subtitle) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 140;
-      const ctx = canvas.getContext('2d');
+      // 2. السجاد الملكي الأحمر الممتد في المنتصف + حواف ذهبية
+      drawQuad3D(
+        [[-1.75, 0.01, -11.5], [1.75, 0.01, -11.5], [1.75, 0.01, 13.0], [-1.75, 0.01, 13.0]],
+        T.carpetBorder
+      );
+      drawQuad3D(
+        [[-1.45, 0.015, -11.5], [1.45, 0.015, -11.5], [1.45, 0.015, 13.0], [-1.45, 0.015, 13.0]],
+        T.carpet
+      );
 
-      ctx.fillStyle = '#3d2208';
-      ctx.fillRect(0, 0, 512, 140);
+      // سجادة منصة الاستقبال العرضية في صدر القاعة
+      drawQuad3D(
+        [[-5.4, 0.01, -12.8], [5.4, 0.01, -12.8], [5.4, 0.01, -8.8], [-5.4, 0.01, -8.8]],
+        T.carpetBorder
+      );
+      drawQuad3D(
+        [[-5.1, 0.015, -12.5], [5.1, 0.015, -12.5], [5.1, 0.015, -9.1], [-5.1, 0.015, -9.1]],
+        T.carpet
+      );
 
-      ctx.strokeStyle = '#ffd97d';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(6, 6, 500, 128);
+      // 3. السقف الخشبي المزخرف المذهب
+      const ceilStepX = 3.75;
+      const ceilStepZ = 4.5;
+      for (let ix = -2; ix < 2; ix++) {
+        for (let iz = -3; iz < 3; iz++) {
+          const cx1 = ix * ceilStepX, cx2 = (ix + 1) * ceilStepX;
+          const cz1 = iz * ceilStepZ, cz2 = (iz + 1) * ceilStepZ;
+          drawQuad3D(
+            [[cx1, HALL.height, cz1], [cx2, HALL.height, cz1], [cx2, HALL.height, cz2], [cx1, HALL.height, cz2]],
+            T.ceilingBase,
+            T.colGold,
+            1.2
+          );
+          // مربع داخلي مضيء في السقف
+          const pad = 0.45;
+          drawQuad3D(
+            [[cx1 + pad, HALL.height - 0.02, cz1 + pad], [cx2 - pad, HALL.height - 0.02, cz1 + pad], [cx2 - pad, HALL.height - 0.02, cz2 - pad], [cx1 + pad, HALL.height - 0.02, cz2 - pad]],
+            T.ceilingPanel
+          );
+        }
+      }
 
-      ctx.fillStyle = '#ffd97d';
-      ctx.font = 'bold 34px Cairo, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(title, 256, 60);
+      // 4. الجدران الأربعة (اليمين، اليسار، الخلفي، والأمامي عند المدخل)
+      // الجدار الأيسر (-X) والجدار الأيمن (+X) مقسمة لبانوهات زخرفية
+      const wallSegZ = [-13.5, -8.1, -2.7, 2.7, 8.1, 13.5];
+      for (let i = 0; i < wallSegZ.length - 1; i++) {
+        const zA = wallSegZ[i];
+        const zB = wallSegZ[i + 1];
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '600 24px Cairo, sans-serif';
-      ctx.fillText(subtitle, 256, 108);
+        // الجدار الأيسر
+        drawQuad3D(
+          [[-HALL.halfW, 0, zA], [-HALL.halfW, 0, zB], [-HALL.halfW, HALL.height, zB], [-HALL.halfW, HALL.height, zA]],
+          i % 2 === 0 ? T.wallMain : T.wallAlt,
+          T.wallTrim,
+          1.5
+        );
+        // إزار رخامي سفلي أيسر
+        drawQuad3D(
+          [[-HALL.halfW + 0.02, 0, zA], [-HALL.halfW + 0.02, 0, zB], [-HALL.halfW + 0.02, 1.5, zB], [-HALL.halfW + 0.02, 1.5, zA]],
+          T.dado,
+          T.wallTrim,
+          1
+        );
+        // قوس زخرفي مضيء أيسر
+        drawQuad3D(
+          [[-HALL.halfW + 0.03, 2.2, zA + 0.7], [-HALL.halfW + 0.03, 2.2, zB - 0.7], [-HALL.halfW + 0.03, 7.8, zB - 0.7], [-HALL.halfW + 0.03, 7.8, zA + 0.7]],
+          T.wallArch,
+          T.colGold,
+          2
+        );
 
-      return canvas.toDataURL('image/png');
-    }
+        // الجدار الأيمن
+        drawQuad3D(
+          [[HALL.halfW, 0, zB], [HALL.halfW, 0, zA], [HALL.halfW, HALL.height, zA], [HALL.halfW, HALL.height, zB]],
+          i % 2 === 0 ? T.wallMain : T.wallAlt,
+          T.wallTrim,
+          1.5
+        );
+        // إزار رخامي سفلي أيمن
+        drawQuad3D(
+          [[HALL.halfW - 0.02, 0, zB], [HALL.halfW - 0.02, 0, zA], [HALL.halfW - 0.02, 1.5, zA], [HALL.halfW - 0.02, 1.5, zB]],
+          T.dado,
+          T.wallTrim,
+          1
+        );
+        // قوس زخرفي مضيء أيمن
+        drawQuad3D(
+          [[HALL.halfW - 0.03, 2.2, zB - 0.7], [HALL.halfW - 0.03, 2.2, zA + 0.7], [HALL.halfW - 0.03, 7.8, zA + 0.7], [HALL.halfW - 0.03, 7.8, zB - 0.7]],
+          T.wallArch,
+          T.colGold,
+          2
+        );
+      }
 
-    // =========================================================================
-    // 2. بناء عناصر البهو المتكررة (الأعمدة، الإضاءات الجدارية، الكراسي الملكية)
-    // =========================================================================
-    function buildPalaceDetails() {
-      // تطبيق الخامات المولدة
-      const woodTex = createWoodFloorTexture();
-      const carpetTex = createCarpetTexture();
-      const wallTex = createGoldenWallTexture();
-      const ceilingTex = createCeilingTexture();
-      const signTex = createSignTexture('ثري دي اكسيس', 'اضغط للتحدث مع المرشد');
+      // الجدار الخلفي (صدر القاعة z = -13.5)
+      drawQuad3D(
+        [[-HALL.halfW, 0, HALL.minZ], [HALL.halfW, 0, HALL.minZ], [HALL.halfW, HALL.height, HALL.minZ], [-HALL.halfW, HALL.height, HALL.minZ]],
+        T.wallMain,
+        T.wallTrim,
+        2
+      );
+      drawQuad3D(
+        [[-HALL.halfW, 0, HALL.minZ + 0.02], [HALL.halfW, 0, HALL.minZ + 0.02], [HALL.halfW, 1.5, HALL.minZ + 0.02], [-HALL.halfW, 1.5, HALL.minZ + 0.02]],
+        T.dado,
+        T.wallTrim,
+        1
+      );
 
-      const floorEl = document.getElementById('wood-floor');
-      floorEl.setAttribute('material', `src: ${woodTex}; repeat: 6 10; roughness: 0.35; metalness: 0.15`);
+      // اللوحة الذهبية الوسطى في صدر القاعة
+      drawQuad3D(
+        [[-1.6, 1.6, HALL.minZ + 0.04], [1.6, 1.6, HALL.minZ + 0.04], [1.6, 6.4, HALL.minZ + 0.04], [-1.6, 6.4, HALL.minZ + 0.04]],
+        T.wallArch,
+        T.colGold,
+        3
+      );
 
-      const carpetEl = document.getElementById('red-carpet');
-      carpetEl.setAttribute('material', `src: ${carpetTex}; repeat: 1 7; roughness: 0.75`);
-
-      const daisCarpetEl = document.getElementById('dais-carpet');
-      daisCarpetEl.setAttribute('material', `src: ${carpetTex}; repeat: 3 1; roughness: 0.75`);
-
-      const ceilingEl = document.getElementById('coffered-ceiling');
-      ceilingEl.setAttribute('material', `src: ${ceilingTex}; repeat: 4 7; shader: flat`);
-
-      ['wall-left', 'wall-right'].forEach(id => {
-        document.getElementById(id).setAttribute('material', `src: ${wallTex}; repeat: 5 1; shader: flat`);
+      // النوافذ العلوية المضيئة في صدر القاعة (ضوء النهار السماوي)
+      [-3.4, 3.4].forEach(wx => {
+        drawQuad3D(
+          [[wx - 0.85, 6.2, HALL.minZ + 0.04], [wx + 0.85, 6.2, HALL.minZ + 0.04], [wx + 0.85, 8.8, HALL.minZ + 0.04], [wx - 0.85, 8.8, HALL.minZ + 0.04]],
+          '#d4eeff',
+          T.wallTrim,
+          3
+        );
       });
 
-      ['wall-back', 'wall-front'].forEach(id => {
-        document.getElementById(id).setAttribute('material', `src: ${wallTex}; repeat: 3 1; shader: flat`);
+      // الأبواب الخشبية الملكية في صدر القاعة
+      [-3.5, 3.5].forEach(dx => {
+        drawQuad3D(
+          [[dx - 1.0, 0, HALL.minZ + 0.04], [dx + 1.0, 0, HALL.minZ + 0.04], [dx + 1.0, 4.1, HALL.minZ + 0.04], [dx - 1.0, 4.1, HALL.minZ + 0.04]],
+          '#7d4114',
+          T.colGold,
+          2.5
+        );
       });
 
-      document.getElementById('center-emblem').setAttribute('material', `src: ${wallTex}; repeat: 1 1; shader: flat`);
-      document.getElementById('avatar-sign').setAttribute('material', `src: ${signTex}; shader: flat`);
+      // الجدار الأمامي (خلف المدخل z = +13.5) وبوابة الخروج
+      drawQuad3D(
+        [[HALL.halfW, 0, HALL.maxZ], [-HALL.halfW, 0, HALL.maxZ], [-HALL.halfW, HALL.height, HALL.maxZ], [HALL.halfW, HALL.height, HALL.maxZ]],
+        T.wallMain,
+        T.wallTrim,
+        2
+      );
+      drawQuad3D(
+        [[1.6, 0, HALL.maxZ - 0.04], [-1.6, 0, HALL.maxZ - 0.04], [-1.6, 4.5, HALL.maxZ - 0.04], [1.6, 4.5, HALL.maxZ - 0.04]],
+        '#7d4114',
+        T.colGold,
+        3
+      );
 
-      // بناء صفوف الأعمدة الرخامية المذهبة على الجانبين
-      const colsContainer = document.getElementById('columns-container');
-      const zPositions = [-11, -5.5, 0, 5.5, 11];
+      // 5. ترتيب المجسمات من الأبعد إلى الأقرب (Painter's Algorithm) لتداخل مثالي
+      const renderables = [];
 
-      zPositions.forEach(z => {
-        [-7.35, 7.35].forEach(x => {
-          const colGroup = document.createElement('a-entity');
-          colGroup.setAttribute('position', `${x} 0 ${z}`);
-
-          // قاعدة العمود الرخامية المربعة
-          const base = document.createElement('a-box');
-          base.setAttribute('width', '1.05');
-          base.setAttribute('height', '1.2');
-          base.setAttribute('depth', '1.05');
-          base.setAttribute('position', '0 0.6 0');
-          base.setAttribute('color', '#e8dcc5');
-          colGroup.appendChild(base);
-
-          // طوق ذهبي فوق القاعدة
-          const lowerRing = document.createElement('a-cylinder');
-          lowerRing.setAttribute('radius', '0.46');
-          lowerRing.setAttribute('height', '0.25');
-          lowerRing.setAttribute('position', '0 1.32 0');
-          lowerRing.setAttribute('color', '#d9a441');
-          colGroup.appendChild(lowerRing);
-
-          // بدن العمود الرخامي المضيء
-          const shaft = document.createElement('a-cylinder');
-          shaft.setAttribute('radius', '0.38');
-          shaft.setAttribute('height', '7.6');
-          shaft.setAttribute('position', '0 5.2 0');
-          shaft.setAttribute('color', '#f7f1e3');
-          colGroup.appendChild(shaft);
-
-          // تاج العمود المذهب
-          const capital = document.createElement('a-box');
-          capital.setAttribute('width', '1.1');
-          capital.setAttribute('height', '0.9');
-          capital.setAttribute('depth', '1.1');
-          capital.setAttribute('position', '0 9.45 0');
-          capital.setAttribute('color', '#d9a441');
-          colGroup.appendChild(capital);
-
-          // مصباح جداري مضيء مثبت على العمود
-          const sconce = document.createElement('a-sphere');
-          const inwardOffset = x < 0 ? 0.48 : -0.48;
-          sconce.setAttribute('radius', '0.18');
-          sconce.setAttribute('position', `${inwardOffset} 3.2 0`);
-          sconce.setAttribute('material', 'shader: flat; color: #fff8d6');
-          colGroup.appendChild(sconce);
-
-          colsContainer.appendChild(colGroup);
+      // إضافة الأعمدة الرخامية المذهبة على الجانبين
+      [-10.8, -5.4, 0, 5.4, 10.8].forEach(cz => {
+        [-6.95, 6.95].forEach(cx => {
+          const dist = Math.hypot(cx - player.x, cz - player.z);
+          renderables.push({
+            dist,
+            draw: () => {
+              // قاعدة العمود
+              drawBox3D(cx, 0.65, cz, 0.95, 1.3, 0.95, {
+                front: T.dado, back: T.dado, side: '#dfd3bc', top: T.colGold, stroke: T.wallTrim
+              });
+              // بدن العمود
+              drawBox3D(cx, 5.1, cz, 0.68, 7.6, 0.68, {
+                front: T.colShaft, back: T.colShaft, side: '#ebe2cf', stroke: '#cbb999'
+              });
+              // تاج العمود الذهبي
+              drawBox3D(cx, 9.4, cz, 1.0, 1.0, 1.0, {
+                front: T.colGold, back: T.colGold, side: '#b88528', stroke: T.wallTrim
+              });
+              // مصباح جداري مضيء
+              const lampX = cx < 0 ? cx + 0.42 : cx - 0.42;
+              const lp = projectPoint(worldToCamera(lampX, 3.2, cz));
+              if (lp.z > 0.2) {
+                const r = Math.max(3, 0.16 * lp.scale);
+                ctx.beginPath();
+                ctx.arc(lp.x, lp.y, r * 1.7, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 242, 178, 0.35)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(lp.x, lp.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#fffbe6';
+                ctx.fill();
+              }
+            }
+          });
         });
       });
 
-      // بناء الكراسي الملكية الحمراء والمذهبة في صدر القاعة
-      const seatingContainer = document.getElementById('royal-seating');
-      const chairX = [-4.5, -3.3, -2.1, -1.0, 0, 1.0, 2.1, 3.3, 4.5];
-
-      chairX.forEach(cx => {
-        const isCenterThrone = cx === 0;
-        const chair = document.createElement('a-entity');
-        chair.setAttribute('position', `${cx} 0 0`);
-
-        // المقعد الأحمر المخملي
-        const seat = document.createElement('a-box');
-        seat.setAttribute('width', isCenterThrone ? '0.85' : '0.68');
-        seat.setAttribute('height', '0.48');
-        seat.setAttribute('depth', '0.65');
-        seat.setAttribute('position', '0 0.24 0');
-        seat.setAttribute('color', '#b8141a');
-        chair.appendChild(seat);
-
-        // مسند الظهر الملكي
-        const back = document.createElement('a-box');
-        back.setAttribute('width', isCenterThrone ? '0.85' : '0.68');
-        back.setAttribute('height', isCenterThrone ? '1.35' : '1.05');
-        back.setAttribute('depth', '0.14');
-        back.setAttribute('position', `0 ${isCenterThrone ? 0.95 : 0.8} -0.26`);
-        back.setAttribute('color', '#b8141a');
-        chair.appendChild(back);
-
-        // إطار ذهبي للمسند
-        const goldFrame = document.createElement('a-box');
-        goldFrame.setAttribute('width', isCenterThrone ? '0.94' : '0.76');
-        goldFrame.setAttribute('height', isCenterThrone ? '1.44' : '1.14');
-        goldFrame.setAttribute('depth', '0.1');
-        goldFrame.setAttribute('position', `0 ${isCenterThrone ? 0.95 : 0.8} -0.29`);
-        goldFrame.setAttribute('color', '#e0af48');
-        chair.appendChild(goldFrame);
-
-        seatingContainer.appendChild(chair);
+      // إضافة الكراسي الملكية الحمراء والمذهبة في صدر القاعة
+      [-4.2, -3.1, -2.0, -0.95, 0, 0.95, 2.0, 3.1, 4.2].forEach(kx => {
+        const kz = -12.0;
+        const isThrone = kx === 0;
+        const dist = Math.hypot(kx - player.x, kz - player.z);
+        renderables.push({
+          dist,
+          draw: () => {
+            const w = isThrone ? 0.85 : 0.66;
+            const backH = isThrone ? 1.45 : 1.1;
+            // المقعد
+            drawBox3D(kx, 0.25, kz, w, 0.5, 0.6, {
+              front: '#b8141a', back: '#940e13', side: '#8a0d12', top: '#d41c23', stroke: T.colGold
+            });
+            // مسند الظهر
+            drawBox3D(kx, 0.5 + backH / 2, kz - 0.24, w, backH, 0.14, {
+              front: '#c9181f', back: T.colGold, side: T.colGold, top: T.colGold, stroke: T.colGold
+            });
+          }
+        });
       });
+
+      // إضافة الثريا الكريستالية العملاقة في منتصف السقف (0, y, 0)
+      renderables.push({
+        dist: Math.hypot(0 - player.x, 0 - player.z),
+        draw: () => {
+          const topPt = worldToCamera(0, HALL.height, 0);
+          const midPt = worldToCamera(0, 6.7, 0);
+          const botPt = worldToCamera(0, 4.9, 0);
+          if (midPt.z <= 0.25) return;
+
+          const pTop = projectPoint(topPt);
+          const pMid = projectPoint(midPt);
+          const pBot = projectPoint(botPt);
+
+          // سلسلة التعليق الذهبية
+          ctx.strokeStyle = '#d9a441';
+          ctx.lineWidth = Math.max(2, 0.08 * pMid.scale);
+          ctx.beginPath();
+          ctx.moveTo(pTop.x, pTop.y);
+          ctx.lineTo(pMid.x, pMid.y);
+          ctx.stroke();
+
+          // هالة إضاءة ذاتية دافئة حول الثريا
+          const glowR = Math.max(18, 2.3 * pMid.scale);
+          const grad = ctx.createRadialGradient(pMid.x, pMid.y, glowR * 0.1, pMid.x, pMid.y, glowR);
+          grad.addColorStop(0, 'rgba(255, 250, 214, 0.85)');
+          grad.addColorStop(0.5, 'rgba(255, 226, 130, 0.35)');
+          grad.addColorStop(1, 'rgba(255, 226, 130, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pMid.x, pMid.y, glowR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // طبقات الثريا الكريستالية
+          const tiers = [
+            { y: 7.4, rx: 0.75, ry: 0.22, col: '#ffe89e' },
+            { y: 6.7, rx: 1.55, ry: 0.38, col: '#fff9db' },
+            { y: 6.0, rx: 1.15, ry: 0.30, col: '#ffe89e' },
+            { y: 5.4, rx: 0.65, ry: 0.20, col: '#ffffff' }
+          ];
+          tiers.forEach(tr => {
+            const tp = projectPoint(worldToCamera(0, tr.y, 0));
+            if (tp.z > 0.2) {
+              ctx.fillStyle = tr.col;
+              ctx.strokeStyle = '#d49b2a';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.ellipse(tp.x, tp.y, Math.max(4, tr.rx * tp.scale), Math.max(2, tr.ry * tp.scale), 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          });
+
+          // الكرة الكريستالية السفلية
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(pBot.x, pBot.y, Math.max(3, 0.22 * pBot.scale), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // إضافة المرشد الذكي ثلاثي الأبعاد (أفتار ثري دي اكسيس) قرب منصة الاستقبال
+      const avX = 2.1, avZ = -9.6;
+      renderables.push({
+        dist: Math.hypot(avX - player.x, avZ - player.z),
+        draw: () => {
+          const floatOffset = Math.sin(timeMs * 0.0035) * 0.06;
+          const baseCam = worldToCamera(avX, 0, avZ);
+          const headCam = worldToCamera(avX, 1.65 + floatOffset, avZ);
+          if (baseCam.z <= 0.3) {
+            avatarScreenBounds.visible = false;
+            return;
+          }
+
+          const pBase = projectPoint(baseCam);
+          const pChest = projectPoint(worldToCamera(avX, 1.05 + floatOffset, avZ));
+          const pHead = projectPoint(headCam);
+          const pSign = projectPoint(worldToCamera(avX, 2.25 + floatOffset, avZ));
+          const s = pBase.scale;
+
+          // القاعدة الذهبية
+          ctx.fillStyle = '#d9a441';
+          ctx.beginPath();
+          ctx.ellipse(pBase.x, pBase.y, Math.max(6, 0.48 * s), Math.max(2, 0.16 * s), 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // الجسم (بدلة رسمية زرقاء ملكية)
+          const bodyW = Math.max(8, 0.48 * s);
+          const bodyH = Math.max(14, 0.95 * s);
+          ctx.fillStyle = '#1b3b66';
+          ctx.strokeStyle = '#f5c85c';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(pChest.x - bodyW / 2, pChest.y - bodyH / 2, bodyW, bodyH, bodyW * 0.3);
+          ctx.fill();
+          ctx.stroke();
+
+          // ربطة عنق ذهبية
+          ctx.fillStyle = '#ffd97d';
+          ctx.fillRect(pChest.x - bodyW * 0.08, pChest.y - bodyH * 0.35, bodyW * 0.16, bodyH * 0.55);
+
+          // الرأس
+          const headR = Math.max(5, 0.22 * s);
+          ctx.fillStyle = '#f5cfa0';
+          ctx.beginPath();
+          ctx.arc(pHead.x, pHead.y, headR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // الشعر
+          ctx.fillStyle = '#2b1b0e';
+          ctx.beginPath();
+          ctx.arc(pHead.x, pHead.y - headR * 0.15, headR * 1.02, Math.PI, 0);
+          ctx.fill();
+
+          // لافتة عائمة فوق المرشد
+          const signW = Math.max(76, 1.75 * s);
+          const signH = Math.max(24, 0.45 * s);
+          ctx.fillStyle = 'rgba(54, 30, 7, 0.9)';
+          ctx.strokeStyle = '#ffd97d';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(pSign.x - signW / 2, pSign.y - signH / 2, signW, signH, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffe599';
+          ctx.font = `bold ${Math.max(10, Math.min(15, Math.round(0.16 * s)))}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🤖 المرشد الذكي', pSign.x, pSign.y);
+
+          // حفظ منطقة النقر على الأفتار
+          avatarScreenBounds = {
+            x: pChest.x,
+            y: pChest.y,
+            r: Math.max(32, 0.8 * s),
+            visible: true
+          };
+        }
+      });
+
+      // رسم جميع العناصر مرتبة من الأبعد للأقرب
+      renderables.sort((a, b) => b.dist - a.dist);
+      renderables.forEach(item => item.draw());
     }
 
     // =========================================================================
-    // 3. نظام الحركة والتجول بالأزرار (مستمر بالضغط المطول + لوحة المفاتيح)
+    // 5. نظام التحكم بالحركة (أزرار اللمس + السحب للالتفات + لوحة المفاتيح)
     // =========================================================================
-    const moveState = {
-      forward: false,
-      backward: false,
-      left: false,
-      right: false
-    };
+    const moveState = { forward: false, backward: false, left: false, right: false };
 
-    const playerRig = document.getElementById('playerRig');
-    const mainCamera = document.getElementById('mainCamera');
-
-    // حدود القاعة لمنع الخروج من الجدران
-    const BOUNDS = {
-      minX: -6.3,
-      maxX: 6.3,
-      minZ: -10.8,
-      maxZ: 12.6
-    };
-
-    function bindNavButton(btnId, actionKey) {
-      const btn = document.getElementById(btnId);
-      if (!btn) return;
-
-      const startMove = (e) => {
+    function bindHoldButton(id, key) {
+      const btn = document.getElementById(id);
+      const start = (e) => {
         e.preventDefault();
-        moveState[actionKey] = true;
+        moveState[key] = true;
         btn.classList.add('pressed');
       };
-
-      const stopMove = (e) => {
+      const end = (e) => {
         if (e) e.preventDefault();
-        moveState[actionKey] = false;
+        moveState[key] = false;
         btn.classList.remove('pressed');
       };
-
-      btn.addEventListener('mousedown', startMove);
-      btn.addEventListener('mouseup', stopMove);
-      btn.addEventListener('mouseleave', stopMove);
-
-      btn.addEventListener('touchstart', startMove, { passive: false });
-      btn.addEventListener('touchend', stopMove, { passive: false });
-      btn.addEventListener('touchcancel', stopMove, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
     }
 
-    bindNavButton('btn-forward', 'forward');
-    bindNavButton('btn-back', 'backward');
-    bindNavButton('btn-left', 'left');
-    bindNavButton('btn-right', 'right');
+    bindHoldButton('btn-forward', 'forward');
+    bindHoldButton('btn-back', 'backward');
+    bindHoldButton('btn-left', 'left');
+    bindHoldButton('btn-right', 'right');
 
-    // دعم الأسهم في الكيبورد أيضاً
+    // دعم الكيبورد
     window.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') moveState.forward = true;
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') moveState.backward = true;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveState.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveState.right = true;
     });
-
     window.addEventListener('keyup', (e) => {
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') moveState.forward = false;
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') moveState.backward = false;
@@ -888,103 +1083,109 @@
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveState.right = false;
     });
 
-    // حلقة التحديث السلسة للحركة
-    let lastTime = performance.now();
-    function updateMovementLoop(now) {
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
-      lastTime = now;
+    // السحب بالإصبع أو الماوس على الشاشة للالتفات والنظر للأعلى والأسفل + النقر على المرشد
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0;
+    let totalDragDist = 0;
 
-      const moveSpeed = 4.6; // متر في الثانية
-      const turnSpeed = 85;  // درجة في الثانية
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      totalDragDist = 0;
+    });
 
-      const rigRot = playerRig.getAttribute('rotation');
-      const camRot = mainCamera.getAttribute('rotation');
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      totalDragDist += Math.hypot(dx, dy);
 
-      // الدوران يمين ويسار
-      if (moveState.left) {
-        rigRot.y += turnSpeed * dt;
-        playerRig.setAttribute('rotation', rigRot);
+      player.yaw -= dx * 0.0045;
+      player.pitch = Math.max(-0.55, Math.min(0.65, player.pitch + dy * 0.0035));
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (isDragging && totalDragDist < 10 && avatarScreenBounds.visible) {
+        const distToAvatar = Math.hypot(e.clientX - avatarScreenBounds.x, e.clientY - avatarScreenBounds.y);
+        if (distToAvatar <= avatarScreenBounds.r) {
+          toggleGuide(true);
+          setGuideTopic('hall');
+        }
       }
-      if (moveState.right) {
-        rigRot.y -= turnSpeed * dt;
-        playerRig.setAttribute('rotation', rigRot);
-      }
-
-      // التقدم للأمام والخلف حسب اتجاه النظر الكلي
-      if (moveState.forward || moveState.backward) {
-        const totalYawDeg = rigRot.y + (camRot ? camRot.y : 0);
-        const yawRad = THREE.MathUtils.degToRad(totalYawDeg);
-
-        const dir = moveState.forward ? -1 : 1;
-        const pos = playerRig.getAttribute('position');
-
-        let nextX = pos.x + Math.sin(yawRad) * moveSpeed * dt * dir;
-        let nextZ = pos.z + Math.cos(yawRad) * moveSpeed * dt * dir;
-
-        // تطبيق حدود الجدران
-        nextX = Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, nextX));
-        nextZ = Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, nextZ));
-
-        playerRig.setAttribute('position', { x: nextX, y: pos.y, z: nextZ });
-      }
-
-      requestAnimationFrame(updateMovementLoop);
-    }
+      isDragging = false;
+    });
 
     // الانتقال السريع بين مناطق البهو
-    function teleportTo(x, y, z, rotY) {
-      playerRig.setAttribute('position', { x, y, z });
-      playerRig.setAttribute('rotation', { x: 0, y: rotY, z: 0 });
-      showGuideMessage('تم الانتقال بنجاح! يمكنك الآن التجول حولك بحرية باستخدام الأزرار.');
+    function teleportTo(x, z, yaw, pitch = 0.02) {
+      player.x = x;
+      player.z = z;
+      player.yaw = yaw;
+      player.pitch = pitch;
     }
 
     // زر النظر السريع للثريا والسقف
-    let lookingAtCeiling = false;
-    function toggleCeilingView() {
-      lookingAtCeiling = !lookingAtCeiling;
-      if (lookingAtCeiling) {
-        teleportTo(0, 1.65, 3.8, 0);
-        showGuideMessage('أنت الآن أسفل الثريا الكريستالية والسقف الخشبي المذهب. اسحب الشاشة للأعلى لمشاهدة تفاصيل السقف!');
+    let ceilingMode = false;
+    function toggleCeilingLook() {
+      ceilingMode = !ceilingMode;
+      if (ceilingMode) {
+        teleportTo(0, 3.6, 0, 0.48);
       } else {
-        teleportTo(0, 1.65, 11.5, 0);
+        teleportTo(0, 11.5, 0, 0.03);
       }
     }
 
-    // رسائل تفاعلية للمرشد الذكي
-    const guidePhrases = [
-      'أهلاً بك في البهو الرئيسي الملكي لمشروع ثري دي اكسيس! اضغط مطولاً على زر (أمام) للمشي على السجادة الحمراء.',
-      'تم تصميم هذا البهو بخامات برمجية خفيفة جداً ليعمل بسلاسة فائقة على الهواتف الذكية والمتصفحات.',
-      'يمكنك لاحقاً ربط أبواب هذه القاعة بغرف ومجالس إضافية مثل المجلس المزخرف أو الساحة الخارجية!',
-      'جرب أزرار الانتقال السريع في الأعلى للوصول الفوري إلى منصة الاستقبال أو أسفل الثريا.'
-    ];
-    let phraseIndex = 0;
-    let toastTimer = null;
+    // =========================================================================
+    // 6. منطق المرشد الذكي التفاعلي
+    // =========================================================================
+    const GUIDE_TOPICS = {
+      hall: '🏛️ البهو الرئيسي الملكي: تم تصميمه بأبعاد منتظمة (15×27 متر) وسجادة حمراء مركزية تقود نحو منصة الاستقبال، مع سقف مذهب وثريا كريستالية مضيئة ذاتياً.',
+      sections: '🧭 أقسام مشروع ثري دي اكسيس: يمكنك لاحقاً ربط أبواب هذا البهو بمجلس الضيافة المزخرف، قاعة العرض التفاعلية، والساحة الخارجية.',
+      steps: '🛠️ خطوات التحكم بالتصميم: 1) جرب زر (تبديل الخامات) في الأعلى لتغيير ألوان الجدران والسجاد فوراً. 2) استخدم أزرار الحركة لاختبار المسافات بين الأعمدة.'
+    };
 
-    function speakGuide() {
-      showGuideMessage(guidePhrases[phraseIndex]);
-      phraseIndex = (phraseIndex + 1) % guidePhrases.length;
+    function toggleGuide(show) {
+      const modal = document.getElementById('guideModal');
+      if (show) modal.classList.add('show');
+      else modal.classList.remove('show');
     }
 
-    function showGuideMessage(text) {
-      const toast = document.getElementById('guideToast');
-      const textEl = document.getElementById('guideText');
-      textEl.textContent = text;
-      toast.classList.add('show');
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 5500);
+    function setGuideTopic(topicKey) {
+      document.getElementById('guideText').textContent = GUIDE_TOPICS[topicKey];
+      toggleGuide(true);
     }
 
-    // تهيئة المشهد عند التحميل
-    window.addEventListener('DOMContentLoaded', () => {
-      buildPalaceDetails();
-      requestAnimationFrame(updateMovementLoop);
-      setTimeout(() => {
-        showGuideMessage('مرحباً أستاذ عمر! اضغط مطولاً على أزرار (أمام / خلف / يسار / يمين) للتجول داخل البهو الملكي.');
-      }, 1000);
-    });
+    // =========================================================================
+    // 7. حلقة التحديث والرسم الرئيسية (60fps)
+    // =========================================================================
+    let lastFrameTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.08);
+      lastFrameTime = now;
+
+      const moveSpeed = 5.2;
+      const turnSpeed = 1.65;
+
+      if (moveState.left) player.yaw += turnSpeed * dt;
+      if (moveState.right) player.yaw -= turnSpeed * dt;
+
+      if (moveState.forward || moveState.backward) {
+        const dir = moveState.forward ? 1 : -1;
+        // الاتجاه الأمامي في نظامنا هو (-sin(yaw), -cos(yaw))
+        const nextX = player.x - Math.sin(player.yaw) * moveSpeed * dt * dir;
+        const nextZ = player.z - Math.cos(player.yaw) * moveSpeed * dt * dir;
+
+        player.x = Math.max(-5.8, Math.min(5.8, nextX));
+        player.z = Math.max(-10.4, Math.min(12.4, nextZ));
+      }
+
+      renderScene(now);
+      requestAnimationFrame(mainLoop);
+    }
+
+    requestAnimationFrame(mainLoop);
   </script>
 </body>
 </html>
